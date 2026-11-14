@@ -137,7 +137,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .menu button { width: 100%; justify-content: flex-start; border-color: transparent; background: transparent; }
 .menu button:hover { background: var(--accent-soft); }
 .menu-note { margin: 6px 10px 4px; font-size: 0.8125rem; color: var(--muted); }
-#moreBtn { width: 40px; padding: 0; }
+#moreBtn { padding: 0 14px; }
 
 /* Dialogy */
 dialog { border: 0; border-radius: 18px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); }
@@ -194,6 +194,7 @@ kbd { font: 500 0.7812rem var(--body); border: 1px solid var(--field); border-bo
   .desk-only { display: none; }
   .lbl-long { display: none; }
   .lbl-short { display: inline; }
+  #moreBtn { width: 44px; padding: 0; }
   .next { padding: 16px; border-radius: 14px; }
   .next-head .link-btn { margin-left: 0; flex-basis: 100%; }
   .filters { grid-template-columns: 1fr 1fr; }
@@ -222,7 +223,7 @@ kbd { font: 500 0.7812rem var(--body); border: 1px solid var(--field); border-bo
 @media (pointer: coarse) {
   button, input, select { min-height: 44px; }
   .icon-btn { width: 44px; height: 44px; min-height: 44px; }
-  #moreBtn { width: 44px; }
+  #moreBtn { min-width: 44px; }
   .chip { min-height: 36px; }
   .next-head .link-btn, .gift-title { display: inline-flex; align-items: center; min-height: 44px; }
   .over summary, details.more summary { padding-block: 12px; }
@@ -943,7 +944,7 @@ function renderManage() {
       const toggle = hidden > 0
         ? el('button', { type: 'button', class: 'chip', textContent: 'Další (' + hidden + ')', on: { click: () => fillChips(true) } })
         : (expanded && all.length > 4 ? el('button', { type: 'button', class: 'chip', textContent: 'Méně', on: { click: () => fillChips(false) } }) : null);
-      chipBox.replaceChildren(el('span', { class: 'chips-label', textContent: 'Pro koho:' }), ...shown.map(chipFor), toggle);
+      chipBox.replaceChildren(el('span', { class: 'chips-label', textContent: 'Pro koho:' }), ...shown.map(chipFor), ...(toggle ? [toggle] : []));
     };
     fillChips(false);
     const chips = all.length ? chipBox : null;
