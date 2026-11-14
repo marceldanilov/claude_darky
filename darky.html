@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dárky</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f7f4ef; --surface: #fffdfa; --ink: #26212c; --muted: #625a6b;
+  --hair: #e4ddd3; --field: #8c8396;
+  --accent: #a8324f; --accent-hover: #922a44; --accent-ink: #ffffff; --accent-soft: #f5e5e9;
+  --idea: #c4951a; --bought: #7a5fb8; --given: #3b8f6e;
+  --warn: #9a3412; --ok: #2f7a5b;
+  --shadow: 0 1px 2px rgba(38,33,44,.05), 0 6px 16px -8px rgba(38,33,44,.14);
+  --shadow-lg: 0 24px 60px -20px rgba(20,15,30,.35), 0 2px 6px rgba(20,15,30,.08);
+  --display: Georgia, "Times New Roman", serif;
+  --body: system-ui, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(.25, 1, .5, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17151b; --surface: #221f27; --ink: #eeeaf2; --muted: #aaa2b4;
+    --hair: #35303c; --field: #7d7588;
+    --accent: #ec9ab0; --accent-hover: #f3b3c4; --accent-ink: #2a0f18; --accent-soft: #3a232b;
+    --idea: #d9ad3c; --bought: #a58be0; --given: #5cb893;
+    --warn: #f0a58a; --ok: #86d0ad;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 20px -10px rgba(0,0,0,.5);
+    --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.7);
+  }
+}
+* { box-sizing: border-box; }
+html { scrollbar-color: var(--field) transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15.5px/1.5 var(--body); caret-color: var(--accent); accent-color: var(--accent); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-soft); color: var(--ink); }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; margin: 0 auto 0 0; font: 400 30px/1.1 var(--display); letter-spacing: -.01em; }
+.brand .ic { width: 26px; height: 26px; color: var(--accent); stroke-width: 1.6; }
+
+button { font: inherit; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: 10px; padding: 7px 14px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+button:hover { background: var(--accent-soft); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.danger { color: var(--warn); background: transparent; border-color: transparent; }
+button.danger:hover { background: color-mix(in srgb, var(--warn) 10%, transparent); }
+button.danger-solid { background: var(--warn); border-color: var(--warn); color: var(--bg); }
+button.danger-solid:hover { background: var(--warn); filter: brightness(.92); }
+details.more { margin-top: 12px; }
+details.more summary { font-weight: 500; font-size: 14px; color: var(--accent); cursor: pointer; width: fit-content; }
+details.more .field { margin-top: 10px; }
+.icon-btn { padding: 0; width: 36px; min-height: 36px; height: 36px; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.icon-btn:hover { color: var(--ink); background: var(--accent-soft); }
+.icon-btn.danger-ghost:hover { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.link-btn { all: unset; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.lbl-short { display: none; }
+
+input, select, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: 10px; padding: 8px 11px; min-height: 40px; width: 100%; min-width: 0; }
+textarea { resize: vertical; }
+::placeholder { color: var(--muted); opacity: 1; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-color: var(--accent); }
+
+/* Přehled nahoře */
+.next { background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 20px 22px; margin-bottom: 22px; display: grid; gap: 12px; }
+.next-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.next-title { margin: 0; font: 400 24px/1.2 var(--display); }
+.next-when { color: var(--muted); }
+.next-when strong { color: var(--ink); font-weight: 600; }
+.next-head .link-btn { margin-left: auto; font-size: 14.5px; }
+.next-text { margin: 0; max-width: 62ch; color: var(--muted); }
+.next-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.todo b { font-weight: 600; }
+.todo .ok { color: var(--ok); font-weight: 500; }
+.todo .quiet { color: var(--muted); }
+.next-later, .backup { margin: 0; color: var(--muted); font-size: 14.5px; }
+.over summary { color: var(--warn); font-weight: 600; cursor: pointer; width: fit-content; }
+.over ul { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note-warn { margin: 0; color: var(--warn); font-weight: 600; }
+
+.meter-block { display: grid; gap: 6px; }
+.meter-label { font-weight: 600; }
+.meter-text { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.is-over .meter-text { color: var(--warn); }
+.meter { height: 6px; border-radius: 99px; background: var(--hair); overflow: hidden; display: flex; max-width: 440px; }
+.meter .spent { background: var(--given); }
+.is-over .meter .spent { background: var(--warn); }
+.meter .plan { background: color-mix(in srgb, var(--given) 35%, transparent); }
+
+/* Filtry */
+.filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; margin-bottom: 14px; align-items: center; }
+.search { position: relative; }
+.search .ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { padding-left: 36px; }
+.scope { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--hair); }
+.scope .meter-block { min-width: 240px; flex: 1; }
+
+/* Kanban */
+.tabs { display: none; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.col[data-status=napad], .tab[data-status=napad] { --c: var(--idea); }
+.col[data-status=koupeno], .tab[data-status=koupeno] { --c: var(--bought); }
+.col[data-status=predano], .tab[data-status=predano] { --c: var(--given); }
+.col { min-height: 200px; border-radius: 14px; transition: background-color .15s; }
+.col.over { background: var(--accent-soft); outline: 1px dashed var(--accent); outline-offset: 6px; }
+.col-head { display: flex; align-items: center; gap: 8px; padding: 0 2px 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hair); }
+.col-head h2 { margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.col-sum { margin-left: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.col-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 22px 12px; border: 1px dashed var(--hair); border-radius: 12px; margin: 0; }
+.board-empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--muted); }
+.board-empty p { margin: 0 0 12px; }
+
+.gift { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 12px 10px 8px 14px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s; }
+.gift:hover { border-color: var(--field); }
+.gift.dragging { opacity: .5; }
+.gift-title { all: unset; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; }
+.gift-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.meta { margin: 2px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.note { margin: 6px 0 0; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.gift-foot { display: flex; align-items: center; gap: 2px; margin-top: 6px; min-height: 36px; }
+.price { margin-right: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.price.missing { font-weight: 500; font-size: 14px; color: var(--warn); }
+
+/* Menu */
+.menu-wrap { position: relative; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 6px; min-width: 250px; }
+.menu button { width: 100%; justify-content: flex-start; border-color: transparent; background: transparent; }
+.menu button:hover { background: var(--accent-soft); }
+.menu-note { margin: 6px 10px 4px; font-size: 13px; color: var(--muted); }
+#moreBtn { width: 40px; padding: 0; }
+
+/* Dialogy */
+dialog { border: 0; border-radius: 18px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); }
+dialog[open] { animation: rise .22s var(--ease); }
+dialog::backdrop { background: rgba(23,20,28,.45); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.dlg { padding: 20px 22px 22px; }
+.dlg-head { display: flex; align-items: center; gap: 8px; }
+.dlg-head h2 { margin: 0 auto 0 0; font: 400 22px/1.25 var(--display); }
+.dlg-text { margin: 12px 0 0; max-width: 60ch; }
+.field { display: grid; gap: 4px; margin-top: 12px; align-content: start; }
+.field > label { font-weight: 500; font-size: 14px; }
+.req { color: var(--muted); font-weight: 400; }
+.hint { margin: 0; font-size: 13.5px; color: var(--muted); }
+.hint:empty { display: none; }
+.hint.warn { color: var(--warn); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.dlg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.dlg-foot .end { margin-left: auto; display: flex; gap: 8px; }
+
+.section-h { font: 400 17px/1.3 var(--display); margin: 22px 0 4px; }
+.section-hint { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); max-width: 60ch; }
+.mrow { padding: 12px 0; border-top: 1px solid var(--hair); display: grid; gap: 8px; }
+.mfields { display: grid; gap: 8px; align-items: center; grid-template-columns: minmax(0, 1fr) 130px 36px; grid-template-areas: "name budget del"; }
+.mfields.ev { grid-template-columns: minmax(0, 1fr) 150px 130px 36px; grid-template-areas: "name date budget del"; }
+.mfields.add { grid-template-columns: minmax(0, 1fr) 130px auto; grid-template-areas: "name budget del"; padding-top: 12px; border-top: 1px solid var(--hair); }
+.mfields.add.ev { grid-template-columns: minmax(0, 1fr) 150px 130px auto; grid-template-areas: "name date budget del"; }
+.f-name { grid-area: name; } .f-date { grid-area: date; } .f-budget { grid-area: budget; } .f-del { grid-area: del; }
+.money-field { position: relative; }
+.money-field input { padding-right: 34px; }
+.money-field span { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chips-label { font-size: 13.5px; color: var(--muted); margin-right: 2px; }
+.chip { min-height: 30px; padding: 3px 11px; border-radius: 99px; font-size: 13.5px; border-color: var(--hair); }
+.chip[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); }
+.row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.tag { font-size: 12.5px; color: var(--muted); border: 1px solid var(--hair); border-radius: 99px; padding: 1px 8px; }
+
+/* Toast a plovoucí tlačítko */
+.toast { position: fixed; inset: auto auto 24px 50%; transform: translateX(-50%); margin: 0; border: 0; border-radius: 12px; background: var(--ink); color: var(--bg); padding: 8px 8px 8px 16px; display: none; align-items: center; gap: 12px; box-shadow: var(--shadow-lg); max-width: calc(100vw - 32px); font-size: 14.5px; }
+.toast:popover-open, .toast.fallback-open { display: flex; animation: toast-in .22s var(--ease); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.toast-btn { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 45%, transparent); min-height: 34px; padding: 4px 12px; white-space: nowrap; }
+.toast-btn:hover { background: color-mix(in srgb, var(--bg) 15%, transparent); }
+.fab { display: none; }
+
+.foot { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
+kbd { font: 500 12.5px var(--body); border: 1px solid var(--field); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .wrap { padding: 18px 16px 108px; }
+  .top { margin-bottom: 16px; }
+  .brand { font-size: 26px; }
+  .desk-only { display: none; }
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+  .next { padding: 16px; border-radius: 14px; }
+  .next-head .link-btn { margin-left: 0; flex-basis: 100%; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .search { grid-column: 1 / -1; }
+  #clear { grid-column: 1 / -1; justify-self: start; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: var(--hair); border-radius: 12px; margin-bottom: 14px; }
+  .tab { border: 0; background: transparent; border-radius: 9px; min-height: 44px; padding: 4px 6px; font-size: 14.5px; }
+  .tab[aria-pressed=true] { background: var(--surface); box-shadow: var(--shadow); }
+  .board { grid-template-columns: 1fr; }
+  .board[data-active=napad] .col:not([data-status=napad]),
+  .board[data-active=koupeno] .col:not([data-status=koupeno]),
+  .board[data-active=predano] .col:not([data-status=predano]) { display: none; }
+  .col { min-height: 0; }
+  .col-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .col-head { padding-bottom: 6px; margin-bottom: 10px; }
+  .col-sum { margin-left: 0; margin-right: auto; }
+  .col-sum:not(:empty)::before { content: "Celkem "; }
+  .fab { display: inline-flex; position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); min-height: 52px; padding: 0 20px; border-radius: 99px; box-shadow: var(--shadow-lg); z-index: 10; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .dlg { padding: 18px 16px; }
+  .mfields, .mfields.add { grid-template-columns: 1fr 1fr 44px; grid-template-areas: "name name del" "budget budget ."; }
+  .mfields.ev, .mfields.add.ev { grid-template-columns: 1fr 1fr 44px; grid-template-areas: "name name del" "date budget ."; }
+  .mfields.add .f-del { grid-area: auto; grid-column: 1 / -1; justify-self: start; }
+}
+@media (pointer: coarse) {
+  button, input, select { min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; min-height: 44px; }
+  .chip { min-height: 36px; }
+  .foot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5.5 12v7.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V12M12 8v12.5M12 8C11 5 9.5 3.8 8 3.8a2.1 2.1 0 0 0 0 4.2h4Zm0 0c1-3 2.5-4.2 4-4.2a2.1 2.1 0 0 1 0 4.2h-4Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5a1 1 0 0 0 1 .9h7.4a1 1 0 0 0 1-.9L17.5 7M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 20h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Dárky</h1>
+    <button class="primary desk-only" id="addGift" title="Zkratka: N"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Přidat dárek</button>
+    <button id="manage" aria-label="Lidé a události"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="lbl-long">Lidé a události</span><span class="lbl-short">Lidé</span></button>
+    <div class="menu-wrap">
+      <button id="moreBtn" aria-label="Záloha dat" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span class="lbl-long">Záloha</span></button>
+      <div class="menu" id="moreMenu" hidden>
+        <button type="button" id="export"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Stáhnout zálohu</button>
+        <button type="button" id="import"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Nahrát zálohu ze souboru</button>
+        <p class="menu-note" id="backupNote"></p>
+      </div>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </header>
+
+  <section class="next" id="next" aria-label="Co mě čeká"></section>
+
+  <section class="filters" aria-label="Hledání a filtry">
+    <div class="search">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Hledat v dárcích" aria-label="Hledat v dárcích" title="Zkratka: /">
+    </div>
+    <select id="fPerson" aria-label="Filtr podle osoby"></select>
+    <select id="fEvent" aria-label="Filtr podle události"></select>
+    <button type="button" id="clear" hidden>Zrušit filtry</button>
+  </section>
+  <section class="scope" id="scope" aria-label="Rozpočet pro výběr" hidden></section>
+
+  <div class="tabs" id="tabs" role="group" aria-label="Zobrazený sloupec"></div>
+  <main class="board" id="board"></main>
+
+  <footer class="foot">Zkratky: <kbd>N</kbd> přidá dárek, <kbd>/</kbd> skočí do hledání.</footer>
+</div>
+
+<button class="primary fab" id="fab"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Přidat dárek</button>
+<div id="toast" class="toast" popover="manual" role="status"></div>
+<div id="sr" class="sr-only" aria-live="polite"></div>
+
+<dialog id="giftDlg" aria-labelledby="giftDlgTitle">
+  <form id="giftForm" class="dlg" novalidate>
+    <div class="dlg-head">
+      <h2 id="giftDlgTitle">Nový dárek</h2>
+      <button type="button" class="icon-btn" id="gClose" aria-label="Zavřít"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="gName">Co to je <span class="req">(povinné)</span></label>
+      <input id="gName" maxlength="200" autocomplete="off" aria-describedby="gNameErr">
+      <p class="hint warn" id="gNameErr" aria-live="polite"></p>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="gPerson">Pro koho <span class="req">(povinné)</span></label>
+        <input id="gPerson" maxlength="100" list="peopleList" autocomplete="off" aria-describedby="gPersonHint">
+        <datalist id="peopleList"></datalist>
+        <p class="hint" id="gPersonHint" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="gEvent">Událost</label>
+        <select id="gEvent"></select>
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="gStatus">Stav</label>
+        <select id="gStatus"></select>
+      </div>
+      <div class="field">
+        <label for="gPrice">Cena (Kč)</label>
+        <input id="gPrice" type="number" min="0" step="any" inputmode="decimal" aria-describedby="gPriceHint">
+        <p class="hint warn" id="gPriceHint" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="more" id="moreFields">
+      <summary>Další údaje (odkaz, poznámka)</summary>
+      <div class="field">
+        <label for="gLink">Odkaz</label>
+        <input id="gLink" type="text" inputmode="url" placeholder="https://…" autocomplete="off" aria-describedby="gLinkErr">
+        <p class="hint warn" id="gLinkErr" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="gNote">Poznámka</label>
+        <textarea id="gNote" rows="3" placeholder="Velikost, barva, kde koupit…"></textarea>
+      </div>
+    </details>
+    <div class="dlg-foot">
+      <button type="button" class="danger" id="gDelete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Smazat</button>
+      <div class="end">
+        <button type="button" id="gCancel">Zrušit</button>
+        <button type="submit" class="primary">Uložit</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="manageDlg" aria-labelledby="manageTitle">
+  <div class="dlg">
+    <div class="dlg-head">
+      <h2 id="manageTitle" tabindex="-1">Lidé a události</h2>
+      <button type="button" class="icon-btn" id="manageClose" aria-label="Zavřít"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <h3 class="section-h">Lidé</h3>
+    <p class="section-hint">Limit je částka, kterou chceš za dárky pro daného člověka utratit celkem.</p>
+    <div id="peopleRows"></div>
+    <form id="addPerson" class="mfields add">
+      <input id="npName" class="f-name" maxlength="100" placeholder="Jméno" aria-label="Jméno nové osoby" required>
+      <span class="money-field f-budget"><input id="npBudget" type="number" min="0" step="any" placeholder="Limit" aria-label="Limit nové osoby v Kč"><span aria-hidden="true">Kč</span></span>
+      <button type="submit" class="f-del"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Přidat osobu</button>
+    </form>
+    <h3 class="section-h">Události</h3>
+    <p class="section-hint">Když u události vybereš, pro koho je, přehled nahoře ukáže i lidi, pro které zatím nemáš ani nápad. Lidé s dárkem k události se počítají vždy.</p>
+    <div id="eventRows"></div>
+    <form id="addEvent" class="mfields add ev">
+      <input id="neName" class="f-name" maxlength="100" placeholder="Např. Vánoce" aria-label="Název nové události" required>
+      <input id="neDate" class="f-date" type="date" aria-label="Datum nové události" required>
+      <span class="money-field f-budget"><input id="neBudget" type="number" min="0" step="any" placeholder="Limit" aria-label="Limit nové události v Kč"><span aria-hidden="true">Kč</span></span>
+      <button type="submit" class="f-del"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Přidat událost</button>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="importDlg" aria-labelledby="importTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="importTitle">Nahrát zálohu?</h2></div>
+    <p class="dlg-text" id="importText"></p>
+    <div class="dlg-foot">
+      <button type="button" class="primary" id="iExport"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Nejdřív stáhnout zálohu</button>
+      <div class="end">
+        <button type="button" id="iCancel">Zrušit</button>
+        <button type="button" class="danger-solid" id="iReplace">Nahradit data</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const KEY = 'darky-v1', META_KEY = 'darky-meta', UI_KEY = 'darky-ui';
+const STATUSES = [
+  { id: 'napad', name: 'Nápad', add: 'Přidat nápad', empty: 'Zatím žádný nápad' },
+  { id: 'koupeno', name: 'Koupeno', add: 'Přidat koupený dárek', empty: 'Zatím nic nakoupeno' },
+  { id: 'predano', name: 'Předáno', add: 'Přidat předaný dárek', empty: 'Zatím nic předáno' },
+];
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const money = new Intl.NumberFormat('cs-CZ', { style: 'currency', currency: 'CZK', maximumFractionDigits: 0 });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+let state = { people: [], events: [], gifts: [] };
+let meta = { lastExport: null };
+let ui = { q: '', fp: '', fe: '', tab: 'napad' };
+let storageOk = true;
+let loadFailed = false;
+let changeSeq = 0;
+let editingId = null;
+let pendingImport = null;
+let pendingDropped = 0;
+
+/* Ukládání */
+function normalize(raw) {
+  if (!raw || !Array.isArray(raw.people) || !Array.isArray(raw.events) || !Array.isArray(raw.gifts)) throw new Error('bad format');
+  const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : null);
+  const text = (v, fb) => (v == null || String(v).trim() === '' ? fb : String(v).trim());
+  const people = raw.people.map(p => ({ id: text(p.id, uid()), name: text(p.name, 'Bez jména'), budget: num(p.budget) }));
+  const ids = new Set(people.map(p => p.id));
+  const events = raw.events.map(e => ({
+    id: text(e.id, uid()), name: text(e.name, 'Bez názvu'),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : '',
+    budget: num(e.budget),
+    people: Array.isArray(e.people) ? e.people.map(String).filter(id => ids.has(id)) : [],
+  }));
+  const evIds = new Set(events.map(e => e.id));
+  const gifts = raw.gifts.filter(g => ids.has(String(g.personId))).map(g => ({
+    id: text(g.id, uid()), name: text(g.name, 'Bez názvu'), personId: String(g.personId),
+    eventId: evIds.has(String(g.eventId)) ? String(g.eventId) : '',
+    status: STATUSES.some(s => s.id === g.status) ? g.status : 'napad',
+    price: num(g.price), link: String(g.link || ''), note: String(g.note || ''),
+  }));
+  return { people, events, gifts };
+}
+function readJson(key) {
+  try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; }
+  catch (e) { storageOk = false; return null; }
+}
+function writeJson(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (e) { return false; }
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; }
+  if (raw) {
+    try { state = normalize(JSON.parse(raw)); }
+    catch (e) {
+      loadFailed = true;
+      try { if (localStorage.getItem(KEY + '-poskozena') === null) localStorage.setItem(KEY + '-poskozena', raw); } catch (_) { /* zálohu nejde zapsat */ }
+    }
+  }
+  const m = readJson(META_KEY);
+  if (m && typeof m.lastExport === 'number') meta.lastExport = m.lastExport;
+  const u = readJson(UI_KEY);
+  if (u) for (const k of Object.keys(ui)) if (typeof u[k] === 'string') ui[k] = u[k];
+  if (!STATUSES.some(s => s.id === ui.tab)) ui.tab = 'napad';
+}
+const save = () => { changeSeq++; storageOk = writeJson(KEY, state); };
+const saveMeta = () => writeJson(META_KEY, meta);
+const saveUi = () => writeJson(UI_KEY, ui);
+
+/* Pomocníci */
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null) continue;
+    if (k === 'on') for (const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn);
+    else if (k === 'dataset') Object.assign(n.dataset, v);
+    else if (k === 'class') n.className = v;
+    else if (k === 'aria') for (const [a, val] of Object.entries(v)) n.setAttribute('aria-' + a, val);
+    else n[k] = v;
+  }
+  n.append(...kids.flat().filter(k => k != null && k !== false));
+  return n;
+}
+function icon(name) {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('class', 'ic');
+  s.setAttribute('aria-hidden', 'true');
+  const u = document.createElementNS(NS, 'use');
+  u.setAttribute('href', '#i-' + name);
+  s.append(u);
+  return s;
+}
+function iconBtn(name, label, fn, cls = '') {
+  return el('button', { type: 'button', class: 'icon-btn ' + cls, title: label, aria: { label }, on: { click: fn } }, icon(name));
+}
+const person = id => state.people.find(p => p.id === id);
+const eventById = id => state.events.find(e => e.id === id);
+const findPerson = name => state.people.find(p => p.name.toLowerCase() === name.toLowerCase());
+const isBought = g => g.status !== 'napad';
+const statusOf = id => STATUSES.find(s => s.id === id);
+const spentOf = pred => state.gifts.filter(g => pred(g) && isBought(g)).reduce((s, g) => s + g.price, 0);
+const plannedOf = pred => state.gifts.filter(g => pred(g) && !isBought(g)).reduce((s, g) => s + g.price, 0);
+const parseAmount = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
+const byName = (a, b) => a.name.localeCompare(b.name, 'cs');
+const peopleSorted = () => [...state.people].sort(byName);
+const eventsSorted = () => [...state.events].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+function plural(n, forms) { return n + ' ' + (n === 1 ? forms[0] : n >= 2 && n <= 4 ? forms[1] : forms[2]); }
+function safeUrl(s) {
+  try { const u = new URL(s); return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null; }
+  catch (e) { return null; }
+}
+function lev(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return d[b.length];
+}
+
+/* Datumy */
+function daysUntil(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const now = new Date();
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+}
+const isPast = iso => !!iso && daysUntil(iso) < 0;
+function daysText(n) {
+  if (n === 0) return 'dnes';
+  if (n === 1) return 'zítra';
+  return 'za ' + plural(n, ['den', 'dny', 'dní']);
+}
+function agoText(n) {
+  if (n <= 0) return 'dnes';
+  if (n === 1) return 'včera';
+  return 'před ' + plural(n, ['den', 'dny', 'dní']);
+}
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return d + '. ' + m + '.' + (y !== new Date().getFullYear() ? ' ' + y : '');
+}
+const upcoming = () => eventsSorted().filter(e => e.date && daysUntil(e.date) >= 0);
+const eventLabel = e => e.name + (isPast(e.date) ? ' (proběhlo)' : '');
+
+/* Rozpočty */
+function meterBlock(label, budget, spent, planned) {
+  const over = budget != null && spent > budget;
+  let text = 'Utraceno ' + money.format(spent) + (budget != null ? ' z ' + money.format(budget) : '');
+  if (planned) text += ' · plánováno ' + money.format(planned);
+  if (over) text += ' · o ' + money.format(spent - budget) + ' přes limit';
+  const box = el('div', { class: 'meter-block' + (over ? ' is-over' : '') },
+    label ? el('div', { class: 'meter-label', textContent: label }) : null,
+    el('div', { class: 'meter-text', textContent: text }));
+  if (budget != null) {
+    const pct = v => (budget ? v / budget * 100 : (v ? 100 : 0));
+    const s = Math.min(100, pct(spent));
+    const sp = el('i', { class: 'spent' }); sp.style.width = s + '%';
+    const pl = el('i', { class: 'plan' }); pl.style.width = Math.min(100 - s, pct(planned)) + '%';
+    box.append(el('div', { class: 'meter' }, sp, pl));
+  }
+  return box;
+}
+function overBudgets() {
+  const out = [];
+  for (const p of peopleSorted()) if (p.budget != null) { const s = spentOf(g => g.personId === p.id); if (s > p.budget) out.push([p, s]); }
+  for (const e of eventsSorted()) if (e.budget != null) { const s = spentOf(g => g.eventId === e.id); if (s > e.budget) out.push([e, s]); }
+  return out;
+}
+
+/* Přehled „Co mě čeká“ */
+function renderNext() {
+  const kids = [];
+  if (loadFailed) kids.push(el('p', { class: 'note-warn', textContent: 'Uložená data nešlo načíst. Původní verze je zachovaná v klíči darky-v1-poskozena, nic se nepřepsalo.' }));
+  if (!storageOk) kids.push(el('p', { class: 'note-warn', textContent: 'Data se v tomto prohlížeči nedaří ukládat. Stáhni si zálohu, ať o ně nepřijdeš.' }));
+  const next = upcoming();
+  if (!state.gifts.length && !state.events.length) {
+    kids.push(
+      el('h2', { class: 'next-title', textContent: 'Vítej v Dárcích' }),
+      el('p', { class: 'next-text', textContent: 'Zapiš si první nápad na dárek. Když přidáš i událost s datem, třeba Vánoce nebo narozeniny, uvidíš tady odpočet a komu ještě chybí dárek.' }),
+      el('div', { class: 'next-actions' },
+        el('button', { type: 'button', class: 'primary', on: { click: () => openGift(null) } }, icon('plus'), 'Přidat první nápad'),
+        el('button', { type: 'button', on: { click: () => openManage('events') } }, 'Přidat událost')));
+  } else if (!next.length) {
+    kids.push(
+      el('h2', { class: 'next-title', textContent: 'Žádná nadcházející událost' }),
+      el('p', { class: 'next-text', textContent: 'Přidej Vánoce, narozeniny nebo jinou příležitost s datem a uvidíš tady odpočet a komu ještě chybí dárek.' }),
+      el('div', { class: 'next-actions' }, el('button', { type: 'button', on: { click: () => openManage('events') } }, 'Přidat událost')));
+  } else {
+    const e = next[0];
+    const inE = state.gifts.filter(g => g.eventId === e.id);
+    kids.push(el('div', { class: 'next-head' },
+      el('h2', { class: 'next-title', textContent: e.name }),
+      el('span', { class: 'next-when' }, el('strong', { textContent: daysText(daysUntil(e.date)) }), ' · ' + fmtDate(e.date)),
+      el('button', { type: 'button', class: 'link-btn', textContent: 'Zobrazit dárky k události', on: { click: () => setFilters({ fe: e.id }) } })));
+    const spent = spentOf(g => g.eventId === e.id), planned = plannedOf(g => g.eventId === e.id);
+    if (e.budget != null || spent || planned) kids.push(meterBlock('', e.budget, spent, planned));
+    const ids = [...new Set([...e.people, ...inE.map(g => g.personId)])];
+    const names = list => list.map(id => person(id).name).sort((a, b) => a.localeCompare(b, 'cs')).join(', ');
+    const noGift = ids.filter(id => !inE.some(g => g.personId === id));
+    const ideaOnly = ids.filter(id => inE.some(g => g.personId === id) && !inE.some(g => g.personId === id && isBought(g)));
+    const todo = el('ul', { class: 'todo' });
+    if (!ids.length) todo.append(el('li', { class: 'quiet', textContent: 'K této události zatím nemáš žádné dárky.' }));
+    if (noGift.length) todo.append(el('li', {}, el('b', { textContent: 'Bez dárku: ' }), names(noGift)));
+    if (ideaOnly.length) todo.append(el('li', {}, el('b', { textContent: 'Zatím jen nápad: ' }), names(ideaOnly)));
+    if (ids.length && !noGift.length && !ideaOnly.length) todo.append(el('li', { class: 'ok', textContent: 'Pro všechny je koupeno.' }));
+    kids.push(todo);
+    if (next.length > 1) {
+      const later = next.slice(1, 4).flatMap((x, i) => [i ? ', ' : '',
+        el('button', { type: 'button', class: 'link-btn', textContent: x.name, on: { click: () => setFilters({ fe: x.id }) } }),
+        ' ' + daysText(daysUntil(x.date))]);
+      kids.push(el('p', { class: 'next-later' }, 'Potom: ', later));
+    }
+  }
+  const over = overBudgets();
+  if (over.length) {
+    const n = over.length;
+    const summary = n === 1 ? '1 rozpočet je překročený' : n <= 4 ? n + ' rozpočty jsou překročené' : n + ' rozpočtů je překročeno';
+    kids.push(el('details', { class: 'over' },
+      el('summary', { textContent: summary }),
+      el('ul', {}, over.map(([x, s]) => el('li', { textContent: x.name + ': ' + money.format(s) + ' z ' + money.format(x.budget) })))));
+  }
+  if (state.gifts.length) {
+    const days = meta.lastExport ? Math.floor((Date.now() - meta.lastExport) / 864e5) : null;
+    if (days === null || days > 14) {
+      kids.push(el('p', { class: 'backup' },
+        days === null ? 'Data jsou jen v tomto prohlížeči a zálohu zatím nemáš. ' : 'Poslední záloha ' + agoText(days) + '. ',
+        el('button', { type: 'button', class: 'link-btn', textContent: 'Stáhnout zálohu', on: { click: doExport } })));
+    }
+  }
+  $('next').replaceChildren(...kids);
+}
+
+/* Filtry */
+function fillSelect(sel, first, items, want = sel.value) {
+  const keep = want;
+  sel.replaceChildren(el('option', { value: '', textContent: first }), ...items.map(i => el('option', { value: i.id, textContent: i.label })));
+  sel.value = items.some(i => i.id === keep) ? keep : '';
+}
+function renderFilters() {
+  if (!person(ui.fp)) ui.fp = '';
+  if (!eventById(ui.fe)) ui.fe = '';
+  fillSelect($('fPerson'), 'Všichni lidé', peopleSorted().map(p => ({ id: p.id, label: p.name })), ui.fp);
+  fillSelect($('fEvent'), 'Všechny události', eventsSorted().map(e => ({ id: e.id, label: eventLabel(e) })), ui.fe);
+  $('clear').hidden = !(ui.q || ui.fp || ui.fe);
+}
+function setFilters(patch) {
+  Object.assign(ui, patch);
+  $('q').value = ui.q;
+  $('fPerson').value = ui.fp;
+  $('fEvent').value = ui.fe;
+  saveUi();
+  $('clear').hidden = !(ui.q || ui.fp || ui.fe);
+  renderScope();
+  renderBoard();
+}
+function renderScope() {
+  const rows = [];
+  const p = person(ui.fp), e = eventById(ui.fe);
+  if (p) rows.push(meterBlock(p.name, p.budget, spentOf(g => g.personId === p.id), plannedOf(g => g.personId === p.id)));
+  if (e) rows.push(meterBlock(eventLabel(e), e.budget, spentOf(g => g.eventId === e.id), plannedOf(g => g.eventId === e.id)));
+  if (p && e) rows.push(meterBlock(p.name + ' k události ' + e.name, null,
+    spentOf(g => g.personId === p.id && g.eventId === e.id), plannedOf(g => g.personId === p.id && g.eventId === e.id)));
+  $('scope').replaceChildren(...rows);
+  $('scope').hidden = !rows.length;
+}
+function visibleGifts() {
+  const q = ui.q.trim().toLowerCase();
+  const evDate = g => eventById(g.eventId)?.date || '9999';
+  return state.gifts.filter(g => {
+    if (ui.fp && g.personId !== ui.fp) return false;
+    if (ui.fe && g.eventId !== ui.fe) return false;
+    if (!q) return true;
+    return [g.name, g.note, person(g.personId)?.name, eventById(g.eventId)?.name].join(' ').toLowerCase().includes(q);
+  }).sort((a, b) => evDate(a).localeCompare(evDate(b)) || a.name.localeCompare(b.name, 'cs'));
+}
+
+/* Kanban */
+function announce(text) { $('sr').textContent = ''; setTimeout(() => { $('sr').textContent = text; }, 30); }
+function moveGift(id, status) {
+  const g = state.gifts.find(x => x.id === id);
+  if (!g || g.status === status) return;
+  const prev = g.status;
+  g.status = status;
+  save();
+  render();
+  announce(g.name + ': přesunuto do sloupce ' + statusOf(status).name);
+  if (status === 'predano') toast('Předáno: ' + g.name, { label: 'Vrátit zpět', fn() {
+    const x = state.gifts.find(y => y.id === id);
+    if (x && x.status === 'predano') { x.status = prev; save(); render(); announce('Vráceno zpět'); }
+  } });
+}
+function shift(g, dir, focusClass) {
+  const i = STATUSES.findIndex(s => s.id === g.status);
+  moveGift(g.id, STATUSES[i + dir].id);
+  const btn = document.querySelector(`.gift[data-id="${g.id}"] .${focusClass}`)
+    || document.querySelector(`.gift[data-id="${g.id}"] .gift-title`);
+  btn?.focus();
+}
+function giftCard(g) {
+  const i = STATUSES.findIndex(s => s.id === g.status);
+  const ev = eventById(g.eventId), url = safeUrl(g.link);
+  const price = g.price != null ? el('span', { class: 'price', textContent: money.format(g.price) })
+    : isBought(g) ? el('span', { class: 'price missing', textContent: 'Doplň cenu' })
+    : el('span', { class: 'price' });
+  return el('article', { class: 'gift', draggable: true, dataset: { id: g.id }, on: {
+      dragstart(e) { e.dataTransfer.setData('text/plain', g.id); e.currentTarget.classList.add('dragging'); },
+      dragend(e) { e.currentTarget.classList.remove('dragging'); },
+      click(e) { if (!e.target.closest('button, a')) openGift(g); },
+    } },
+    el('button', { type: 'button', class: 'gift-title', textContent: g.name, on: { click: () => openGift(g) } }),
+    el('p', { class: 'meta', textContent: person(g.personId).name + (ev ? ' · ' + ev.name : '') }),
+    g.note ? el('p', { class: 'note', textContent: g.note }) : null,
+    el('div', { class: 'gift-foot' },
+      price,
+      url ? el('a', { class: 'icon-btn', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Otevřít odkaz', aria: { label: 'Otevřít odkaz: ' + g.name } }, icon('link')) : null,
+      i > 0 ? iconBtn('left', 'Přesunout do sloupce ' + STATUSES[i - 1].name, () => shift(g, -1, 'mv-left'), 'mv-left') : null,
+      i < 2 ? iconBtn('right', 'Přesunout do sloupce ' + STATUSES[i + 1].name, () => shift(g, 1, 'mv-right'), 'mv-right') : null));
+}
+function renderTabs(vis) {
+  $('tabs').replaceChildren(...STATUSES.map(s => el('button', {
+    type: 'button', class: 'tab', dataset: { status: s.id }, aria: { pressed: String(ui.tab === s.id) },
+    on: { click() { ui.tab = s.id; saveUi(); renderBoard(); } },
+  }, el('span', { class: 'dot' }), s.name + ' ', el('span', { class: 'count', textContent: String(vis.filter(g => g.status === s.id).length) }))));
+}
+function renderBoard() {
+  const vis = visibleGifts();
+  const board = $('board');
+  board.dataset.active = ui.tab;
+  renderTabs(vis);
+  if ((ui.q || ui.fp || ui.fe) && !vis.length) {
+    board.replaceChildren(el('div', { class: 'board-empty' },
+      el('p', { textContent: 'Žádný dárek neodpovídá: ' + [ui.q && 'hledání „' + ui.q + '“', ui.fp && 'osoba ' + person(ui.fp)?.name, ui.fe && 'událost ' + eventById(ui.fe)?.name].filter(Boolean).join(', ') + '.' }),
+      el('button', { type: 'button', textContent: 'Zrušit filtry', on: { click: () => setFilters({ q: '', fp: '', fe: '' }) } })));
+    return;
+  }
+  board.replaceChildren(...STATUSES.map(s => {
+    const items = vis.filter(g => g.status === s.id);
+    const sum = items.reduce((t, g) => t + g.price, 0);
+    return el('section', { class: 'col', dataset: { status: s.id }, aria: { label: s.name }, on: {
+        dragover(e) { e.preventDefault(); e.currentTarget.classList.add('over'); },
+        dragleave(e) { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('over'); },
+        drop(e) { e.preventDefault(); e.currentTarget.classList.remove('over'); moveGift(e.dataTransfer.getData('text/plain'), s.id); },
+      } },
+      el('div', { class: 'col-head' },
+        el('h2', {}, el('span', { class: 'dot' }), s.name, ' ', el('span', { class: 'count', textContent: String(items.length) })),
+        el('span', { class: 'col-sum', textContent: sum ? money.format(sum) : '' }),
+        iconBtn('plus', s.add, () => openGift(null, s.id))),
+      items.length ? items.map(giftCard) : el('p', { class: 'col-empty', textContent: s.empty }));
+  }));
+}
+function render() { renderNext(); renderFilters(); renderScope(); renderBoard(); }
+
+/* Oznámení a vrácení zpět */
+let toastTimer;
+function hideToast() {
+  const t = $('toast');
+  try { t.hidePopover(); } catch (e) { /* nebyl otevřený */ }
+  t.classList.remove('fallback-open');
+}
+function toast(msg, action) {
+  const t = $('toast');
+  t.replaceChildren(el('span', { textContent: msg }));
+  if (action) t.append(el('button', { type: 'button', class: 'toast-btn', textContent: action.label, on: { click() { hideToast(); action.fn(); } } }));
+  hideToast();
+  try { t.showPopover(); } catch (e) { t.classList.add('fallback-open'); }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, action ? 8000 : 4000);
+}
+function undoable(msg, mutate, revert) {
+  mutate();
+  save();
+  render();
+  const seq = changeSeq;
+  toast(msg, { label: 'Vrátit zpět', fn() {
+    revert(seq);
+    save();
+    render();
+    if ($('manageDlg').open) renderManage();
+    announce('Vráceno zpět');
+  } });
+}
+
+/* Dialog dárku */
+$('gStatus').append(...STATUSES.map(s => el('option', { value: s.id, textContent: s.name })));
+function updatePersonHint(error) {
+  const v = $('gPerson').value.trim(), hint = $('gPersonHint');
+  hint.replaceChildren();
+  hint.classList.toggle('warn', !!error);
+  if (error) { hint.textContent = error; return; }
+  if (!v || findPerson(v)) return;
+  const close = state.people.find(p => lev(p.name.toLowerCase(), v.toLowerCase()) <= 2);
+  if (close) {
+    hint.append('Myslíš ', el('button', { type: 'button', class: 'link-btn', textContent: close.name, on: { click() {
+      $('gPerson').value = close.name; updatePersonHint(); $('gPerson').focus();
+    } } }), '? Jinak se po uložení přidá nová osoba.');
+  } else hint.textContent = 'Nová osoba, po uložení se přidá.';
+}
+function updatePriceHint() {
+  $('gPriceHint').textContent = $('gStatus').value !== 'napad' && $('gPrice').value.trim() === ''
+    ? 'Bez ceny se dárek nezapočítá do rozpočtu.' : '';
+}
+function openGift(g, status = 'napad') {
+  editingId = g ? g.id : null;
+  $('giftDlgTitle').textContent = g ? 'Upravit dárek' : 'Nový dárek';
+  $('gDelete').hidden = !g;
+  $('peopleList').replaceChildren(...peopleSorted().map(p => el('option', { value: p.name })));
+  fillSelect($('gEvent'), 'Bez události', eventsSorted().filter(e => !isPast(e.date) || (g && g.eventId === e.id)).map(e => ({ id: e.id, label: eventLabel(e) + (e.date ? ' · ' + fmtDate(e.date) : '') })));
+  $('gName').value = g ? g.name : '';
+  $('gPerson').value = g ? person(g.personId).name : (person(ui.fp)?.name ?? '');
+  $('gEvent').value = g ? g.eventId : (eventById(ui.fe) && !isPast(eventById(ui.fe).date) ? ui.fe : '');
+  $('gStatus').value = g ? g.status : status;
+  $('gPrice').value = g && g.price != null ? g.price : '';
+  $('gLink').value = g ? g.link : '';
+  $('gNote').value = g ? g.note : '';
+  $('moreFields').open = !!(g && (g.link || g.note));
+  $('gNameErr').textContent = '';
+  $('gLinkErr').textContent = '';
+  updatePersonHint();
+  updatePriceHint();
+  $('giftDlg').showModal();
+  $('gName').focus();
+}
+function ensurePerson(name) {
+  let p = findPerson(name);
+  if (!p) { p = { id: uid(), name, budget: null }; state.people.push(p); }
+  return p;
+}
+function pruneOrphan(id) {
+  const p = person(id);
+  if (p && p.budget == null && !state.gifts.some(g => g.personId === id) && !state.events.some(ev => ev.people.includes(id))) {
+    state.people = state.people.filter(x => x !== p);
+  }
+}
+$('gPerson').addEventListener('input', () => updatePersonHint());
+$('gStatus').addEventListener('change', updatePriceHint);
+$('gPrice').addEventListener('input', updatePriceHint);
+$('gName').addEventListener('input', () => { $('gNameErr').textContent = ''; });
+$('gLink').addEventListener('input', () => { $('gLinkErr').textContent = ''; });
+$('giftForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('gName').value.trim(), pname = $('gPerson').value.trim();
+  let link = $('gLink').value.trim();
+  if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+  let bad = null;
+  if (!name) { $('gNameErr').textContent = 'Napiš, co to je.'; bad = bad || $('gName'); }
+  if (!pname) { updatePersonHint('Napiš, pro koho dárek je.'); bad = bad || $('gPerson'); }
+  if (link && !safeUrl(link)) { $('gLinkErr').textContent = 'Odkaz musí začínat https:// nebo http://.'; $('moreFields').open = true; bad = bad || $('gLink'); }
+  if (bad) { bad.focus(); return; }
+  const isNew = !editingId;
+  const data = {
+    name, personId: ensurePerson(pname).id, eventId: $('gEvent').value, status: $('gStatus').value,
+    price: parseAmount($('gPrice').value), link, note: $('gNote').value.trim(),
+  };
+  const oldPid = editingId ? state.gifts.find(g => g.id === editingId)?.personId : null;
+  if (editingId) Object.assign(state.gifts.find(g => g.id === editingId), data);
+  else state.gifts.push({ id: uid(), ...data });
+  if (oldPid && oldPid !== data.personId) pruneOrphan(oldPid);
+  save(); render(); $('giftDlg').close();
+  if (isNew && window.matchMedia('(max-width: 760px)').matches && ui.tab !== data.status) { ui.tab = data.status; saveUi(); renderBoard(); }
+  toast(isNew ? 'Dárek přidán' : 'Uloženo');
+});
+$('gCancel').addEventListener('click', () => $('giftDlg').close());
+$('gClose').addEventListener('click', () => $('giftDlg').close());
+$('gDelete').addEventListener('click', () => {
+  const g = state.gifts.find(x => x.id === editingId);
+  $('giftDlg').close();
+  if (g) undoable('Dárek „' + g.name + '“ smazán', () => { state.gifts = state.gifts.filter(x => x !== g); }, () => { state.gifts.push(g); });
+});
+$('addGift').addEventListener('click', () => openGift(null));
+$('fab').addEventListener('click', () => openGift(null));
+
+/* Lidé a události */
+function textField(obj, prop, label, cls, siblings) {
+  return el('input', { class: cls, value: obj[prop], maxLength: 100, aria: { label }, on: { change(e) {
+    const v = e.target.value.trim();
+    if (!v) { e.target.value = obj[prop]; return; }
+    if (siblings && siblings().some(x => x !== obj && x.name.toLowerCase() === v.toLowerCase())) {
+      toast('Jméno „' + v + '“ už existuje.');
+      e.target.value = obj[prop];
+      return;
+    }
+    obj[prop] = v; save(); render();
+  } } });
+}
+function budgetField(obj, label, refresh) {
+  return el('span', { class: 'money-field f-budget' },
+    el('input', { type: 'number', min: 0, step: 'any', placeholder: 'Limit', value: obj.budget ?? '', aria: { label }, on: { change(e) {
+      obj.budget = parseAmount(e.target.value);
+      if (obj.budget == null) e.target.value = '';
+      save(); render(); refresh();
+    } } }),
+    el('span', { textContent: 'Kč', aria: { hidden: 'true' } }));
+}
+function liveMeter(obj, pred, extra) {
+  const box = el('div', { class: 'row-meta' });
+  const update = () => box.replaceChildren(...(extra ? [extra] : []), meterBlock('', obj.budget, spentOf(pred), plannedOf(pred)));
+  update();
+  return [box, update];
+}
+function renderManage() {
+  $('peopleRows').replaceChildren(...peopleSorted().map(p => {
+    const [m, up] = liveMeter(p, g => g.personId === p.id);
+    return el('div', { class: 'mrow' },
+      el('div', { class: 'mfields' },
+        textField(p, 'name', 'Jméno', 'f-name', peopleSorted),
+        budgetField(p, 'Limit pro ' + p.name + ' v Kč', up),
+        el('span', { class: 'f-del' }, iconBtn('trash', 'Smazat osobu ' + p.name, () => {
+          const gone = state.gifts.filter(g => g.personId === p.id);
+          const evIds = state.events.filter(ev => ev.people.includes(p.id)).map(ev => ev.id);
+          undoable('Osoba ' + p.name + ' smazána' + (gone.length ? ' i s dárky (' + gone.length + ')' : ''), () => {
+            state.gifts = state.gifts.filter(g => g.personId !== p.id);
+            state.people = state.people.filter(x => x !== p);
+            state.events.forEach(ev => { ev.people = ev.people.filter(id => id !== p.id); });
+          }, () => {
+            state.people.push(p);
+            state.gifts.push(...gone);
+            state.events.forEach(ev => { if (evIds.includes(ev.id)) ev.people.push(p.id); });
+          });
+          renderManage();
+          $('manageClose').focus();
+        }, 'danger-ghost'))),
+      m);
+  }));
+  $('eventRows').replaceChildren(...eventsSorted().map(ev => {
+    const [m, up] = liveMeter(ev, g => g.eventId === ev.id, isPast(ev.date) ? el('span', { class: 'tag', textContent: 'proběhlo' }) : null);
+    const all = peopleSorted();
+    const chipBox = el('div', { class: 'chips', role: 'group', aria: { label: 'Pro koho je ' + ev.name } });
+    const chipFor = p => {
+      const b = el('button', { type: 'button', class: 'chip', textContent: p.name, aria: { pressed: String(ev.people.includes(p.id)) }, on: { click() {
+        ev.people = ev.people.includes(p.id) ? ev.people.filter(id => id !== p.id) : [...ev.people, p.id];
+        b.setAttribute('aria-pressed', String(ev.people.includes(p.id)));
+        save(); render();
+      } } });
+      return b;
+    };
+    const fillChips = expanded => {
+      const shown = all.filter((p, i) => expanded || i < 4 || ev.people.includes(p.id));
+      const hidden = all.length - shown.length;
+      const toggle = hidden > 0
+        ? el('button', { type: 'button', class: 'chip', textContent: 'Další (' + hidden + ')', on: { click: () => fillChips(true) } })
+        : (expanded && all.length > 4 ? el('button', { type: 'button', class: 'chip', textContent: 'Méně', on: { click: () => fillChips(false) } }) : null);
+      chipBox.replaceChildren(el('span', { class: 'chips-label', textContent: 'Pro koho:' }), ...shown.map(chipFor), toggle);
+    };
+    fillChips(false);
+    const chips = all.length ? chipBox : null;
+    return el('div', { class: 'mrow' },
+      el('div', { class: 'mfields ev' },
+        textField(ev, 'name', 'Název události', 'f-name'),
+        el('input', { class: 'f-date', type: 'date', value: ev.date, aria: { label: 'Datum: ' + ev.name }, on: { change(e) {
+          if (!e.target.value) { e.target.value = ev.date; return; }
+          ev.date = e.target.value; save(); render();
+        } } }),
+        budgetField(ev, 'Limit pro ' + ev.name + ' v Kč', up),
+        el('span', { class: 'f-del' }, iconBtn('trash', 'Smazat událost ' + ev.name, () => {
+          const gone = state.gifts.filter(g => g.eventId === ev.id);
+          undoable('Událost ' + ev.name + ' smazána', () => {
+            gone.forEach(g => { g.eventId = ''; });
+            state.events = state.events.filter(x => x !== ev);
+          }, () => {
+            gone.forEach(g => { g.eventId = ev.id; });
+            state.events.push(ev);
+          });
+          renderManage();
+          $('manageClose').focus();
+        }, 'danger-ghost'))),
+      chips, m);
+  }));
+}
+function openManage(section) {
+  renderManage();
+  $('manageDlg').showModal();
+  if (section === 'events') $('neName').focus();
+  else $('manageTitle').focus();
+}
+$('manage').addEventListener('click', () => openManage());
+$('manageClose').addEventListener('click', () => $('manageDlg').close());
+$('addPerson').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('npName').value.trim();
+  if (!name) { $('npName').focus(); return; }
+  if (findPerson(name)) { toast('Osoba „' + name + '“ už existuje. Uprav ji v seznamu výš.'); $('npName').select(); return; }
+  ensurePerson(name).budget = parseAmount($('npBudget').value);
+  e.target.reset(); save(); render(); renderManage(); $('npName').focus();
+  announce('Osoba ' + name + ' přidána');
+});
+$('addEvent').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('neName').value.trim(), date = $('neDate').value;
+  if (!name) { $('neName').focus(); return; }
+  if (!date) { $('neDate').focus(); return; }
+  state.events.push({ id: uid(), name, date, budget: parseAmount($('neBudget').value), people: [] });
+  e.target.reset(); save(); render(); renderManage(); $('neName').focus();
+  announce('Událost ' + name + ' přidána');
+});
+
+/* Záloha */
+function doExport() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  const d = new Date();
+  const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  el('a', { href: url, download: 'darky-zaloha-' + stamp + '.json' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  meta.lastExport = Date.now();
+  saveMeta();
+  closeMenu();
+  renderNext();
+  toast('Záloha stažena');
+}
+$('export').addEventListener('click', doExport);
+$('import').addEventListener('click', () => { closeMenu(); $('importFile').click(); });
+$('importFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let raw;
+  try {
+    raw = JSON.parse(await file.text());
+    pendingImport = normalize(raw);
+  } catch (err) {
+    toast('Soubor se nepodařilo načíst. Vyber zálohu stáhnutou z Dárků (soubor .json).');
+    return;
+  }
+  pendingDropped = raw.gifts.length - pendingImport.gifts.length;
+  const d = pendingImport;
+  $('importText').textContent = 'V tomto prohlížeči teď máš ' + plural(state.gifts.length, ['dárek', 'dárky', 'dárků']) +
+    '. Záloha obsahuje ' + plural(d.gifts.length, ['dárek', 'dárky', 'dárků']) + ', ' + plural(d.people.length, ['osobu', 'osoby', 'osob']) +
+    ' a ' + plural(d.events.length, ['událost', 'události', 'událostí']) + '. Nahráním se současná data nahradí.' +
+    (pendingDropped ? ' Dárků bez platné osoby, které se nenahrají: ' + pendingDropped + '.' : '');
+  $('importDlg').showModal();
+});
+$('iExport').addEventListener('click', doExport);
+$('iCancel').addEventListener('click', () => $('importDlg').close());
+$('iReplace').addEventListener('click', () => {
+  const data = pendingImport;
+  const before = JSON.stringify(state);
+  $('importDlg').close();
+  undoable('Záloha nahrána', () => { state = data; }, seq => {
+    if (seq === changeSeq) state = JSON.parse(before);
+    else toast('Data se mezitím změnila, starou verzi už nejde vrátit.');
+  });
+});
+$('importDlg').addEventListener('close', () => { pendingImport = null; });
+
+/* Menu zálohy */
+function closeMenu() { $('moreMenu').hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false'); }
+$('moreBtn').addEventListener('click', () => {
+  const open = $('moreMenu').hidden;
+  if (!open) { closeMenu(); return; }
+  const days = meta.lastExport ? Math.floor((Date.now() - meta.lastExport) / 864e5) : null;
+  $('backupNote').textContent = days === null ? 'Zálohu zatím nemáš. Data jsou jen v tomto prohlížeči.' : 'Poslední záloha ' + agoText(days) + '.';
+  $('moreMenu').hidden = false;
+  $('moreBtn').setAttribute('aria-expanded', 'true');
+  $('export').focus();
+});
+document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) closeMenu(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('moreMenu').hidden) { closeMenu(); $('moreBtn').focus(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openGift(null); }
+  else if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+});
+
+/* Filtry: události */
+$('q').addEventListener('input', e => setFilters({ q: e.target.value }));
+$('fPerson').addEventListener('change', e => setFilters({ fp: e.target.value }));
+$('fEvent').addEventListener('change', e => setFilters({ fe: e.target.value }));
+$('clear').addEventListener('click', () => { setFilters({ q: '', fp: '', fe: '' }); $('q').focus(); });
+
+load();
+$('q').value = ui.q;
+render();
+</script>
+</body>
+</html>
