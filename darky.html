@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dárky</title>
 <meta name="theme-color" content="#1d3fb0">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d3fb0'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23c93612'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c93612'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='700' fill='%23fff'%3ED%3C/text%3E%3C/svg%3E">
 <script>try { var t = localStorage.getItem("darky-theme"); if (t === "dark" || t === "system") document.documentElement.dataset.theme = t; } catch (e) { /* světlý motiv */ }</script>
 <style>
 :root {
   color-scheme: light;
   --paper: light-dark(#ffffff, #111318);
+  --scrim: rgb(8 14 40 / .62);
+  --shadow: rgb(0 0 0 / .5);
   --soft: light-dark(#f1f3f8, #1b1e26);
   --ink: light-dark(#121212, #f2f3f5);
   --muted: light-dark(#52555e, #abb0bd);
@@ -29,7 +31,8 @@
   --t-head: 1.25rem;
   --t-title: clamp(2rem, 4vw, 3rem);
   --t-num: 4rem;
-  --font: "Century Gothic", "Futura", "URW Gothic", "Avant Garde", "Segoe UI", sans-serif;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-head: "Bahnschrift", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
   font-family: var(--font);
   accent-color: var(--action);
 }
@@ -41,6 +44,7 @@ html { scrollbar-color: var(--field) var(--paper); scrollbar-gutter: stable; scr
 body { margin: 0; background: var(--paper); color: var(--ink); font-size: var(--t-body); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
 ::selection { background: var(--sun); color: #121212; }
 input, textarea { caret-color: var(--fire); }
+h1, h2, h3, .brand, .disc, .nav-days { font-family: var(--font-head); }
 h1, h2, h3 { line-height: 1.08; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
 p { margin: 0; text-wrap: pretty; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -50,7 +54,7 @@ button { cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Prvky formulářů */
-input:not([type="radio"]):not([type="file"]), select, textarea {
+input:not([type="radio"]):not([type="file"]):not([type="checkbox"]), select, textarea {
   width: 100%; min-height: 44px; padding: 9px 12px; background: var(--paper); border: 2px solid var(--field); border-radius: 6px;
 }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
@@ -139,12 +143,12 @@ main:focus { outline: none; }
 .past-sect summary { cursor: pointer; min-height: 44px; border-bottom: 1px solid var(--rule); }
 .past-sect[open] summary { border-bottom: 3px solid var(--ink); }
 .past-sect summary h2 { font-size: inherit; }
-.past-sect summary::after { content: "Zobrazit"; margin-left: auto; font-size: var(--t-small); font-weight: 400; color: var(--blue-ink); }
+.past-sect summary::after { content: "Zobrazit"; margin-left: auto; margin-right: 12px; font-size: var(--t-small); font-weight: 400; color: var(--blue-ink); }
 .past-sect[open] summary::after { content: "Skrýt"; }
 .n { font-weight: 400; color: var(--muted); }
 .sect-head h2 { font-size: inherit; }
 .rows { list-style: none; margin: 0; padding: 0; }
-.row { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(80px, 8rem) 44px 9.5rem; grid-template-areas: "mark name price link act"; align-items: center; column-gap: 14px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid var(--rule); background: var(--paper); }
+.row { display: grid; grid-template-columns: 30px minmax(0, 40rem) minmax(80px, 8rem) 44px 9.5rem; grid-template-areas: "mark name price link act"; align-items: center; column-gap: 14px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid var(--rule); background: var(--paper); }
 .mark { grid-area: mark; width: 26px; height: 26px; }
 .mark.napad { color: var(--fire-ink); }
 .mark.koupeno { color: var(--blue-ink); }
@@ -171,7 +175,7 @@ kbd { font: inherit; color: var(--ink); padding: 0 6px; border: 2px solid var(--
 
 /* Stránky */
 .page-head { display: grid; gap: 10px; padding: 40px 0 0; justify-items: start; }
-.idea-row { grid-template-columns: 30px minmax(0, 1fr) 9rem 12rem 44px 44px; grid-template-areas: "mark name price conv link del"; }
+.idea-row { grid-template-columns: 30px minmax(0, 40rem) 9rem 12rem 44px 44px; grid-template-areas: "mark name price conv link del"; }
 .idea-row > .convert { grid-area: conv; width: 100%; justify-content: flex-end; padding-inline: 12px; line-height: 1.2; text-align: right; }
 .idea-row > .round.del { grid-area: del; }
 .idea-row .note { white-space: normal; overflow-wrap: anywhere; }
@@ -186,12 +190,15 @@ kbd { font: inherit; color: var(--ink); padding: 0 6px; border: 2px solid var(--
 .edit-row .field { flex: 1 1 8rem; }
 .edit-row .field.grow { flex-basis: 11rem; }
 .edit-row .field > span, .edit-row .field > label { font-weight: 400; color: var(--muted); font-size: var(--t-small); }
-.edit-row .count { flex: 0 0 4.5rem; align-self: center; color: var(--muted); font-size: var(--t-small); }
+.edit-row .count { flex: 0 0 4.5rem; align-self: end; display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--t-small); }
 .confirm { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px; border: 2px solid var(--fire-ink); border-radius: 10px; }
 .confirm p, .confirm ul { flex: 1 1 100%; }
 .confirm ul { margin: 0; }
 .block { margin-top: 48px; display: grid; gap: 14px; justify-items: start; }
 .block > .sect-head, .block > .add, .block > .rows { justify-self: stretch; }
+.rate-sync { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; }
 .rate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 .rate-row label { width: 6.5rem; }
 .rate-row input:not([type="radio"]) { width: 9rem; }
@@ -206,7 +213,7 @@ details.more[open] { display: block; }
 
 /* Dialogy */
 dialog { width: min(36rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; overflow: auto; overscroll-behavior: contain; }
-dialog::backdrop { background: rgb(8 14 40 / .62); }
+dialog::backdrop { background: var(--scrim); }
 .dlg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px clamp(16px, 4vw, 28px) 24px; }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dlg-head h2 { font-size: var(--t-head); }
@@ -220,11 +227,16 @@ dialog::backdrop { background: rgb(8 14 40 / .62); }
 .stages label:has(:checked) { background: var(--action); border-color: var(--action); color: #fff; font-weight: 700; }
 .stages label:has(:focus-visible) { outline: 3px solid var(--blue-ink); outline-offset: 2px; }
 .stages .mark { width: 20px; height: 20px; color: inherit; }
+.steps { margin: 0; padding-left: 1.4em; display: grid; gap: 18px; }
+.steps > li { display: grid; gap: 10px; }
+.steps > li::marker { font-weight: 700; }
+.steps textarea { width: 100%; margin-top: 8px; font-size: var(--t-small); }
+a.btn { text-decoration: none; }
 .dlg-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .dlg-foot .end { display: flex; gap: 10px; margin-left: auto; }
 
 /* Hláška */
-.toast { position: fixed; inset: auto auto 20px 50%; translate: -50% 0; margin: 0; width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px 10px 20px; background: var(--ink); color: var(--paper); border: 0; border-radius: 18px; box-shadow: 0 10px 28px -8px rgb(0 0 0 / .5); z-index: 50; }
+.toast { position: fixed; inset: auto auto 20px 50%; translate: -50% 0; margin: 0; width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px 10px 20px; background: var(--ink); color: var(--paper); border: 0; border-radius: 18px; box-shadow: 0 10px 28px -8px var(--shadow); z-index: 50; }
 .toast:not(:popover-open):not(.fallback-open) { display: none; }
 .toast span { overflow-wrap: anywhere; }
 .toast button { min-height: 40px; padding: 6px 16px; background: var(--sun); color: #121212; border: 0; border-radius: 999px; font-weight: 700; }
@@ -240,12 +252,16 @@ dialog::backdrop { background: rgb(8 14 40 / .62); }
   .row:hover { --hover: color-mix(in srgb, var(--soft) 65%, var(--paper)); background: var(--hover); box-shadow: -12px 0 0 var(--hover), 12px 0 0 var(--hover); }
 }
 @media (min-width: 1020px) {
-  .col-head, #eventRows .edit-row { display: grid; grid-template-columns: minmax(11rem, 1fr) 9.75rem 9rem 4.5rem 44px; gap: 10px; align-items: center; }
-  .col-head.people, #peopleRows .edit-row { grid-template-columns: minmax(0, 1fr) 4.5rem 44px; }
+  .col-head, #eventRows .edit-row { display: grid; grid-template-columns: minmax(11rem, 28rem) 9.75rem 9rem 4.5rem 44px; gap: 10px; align-items: center; }
+  .col-head.people, #peopleRows .edit-row { display: grid; align-items: center; gap: 10px; grid-template-columns: minmax(0, 28rem) 4.5rem 44px; }
   .col-head { color: var(--muted); font-size: var(--t-small); padding: 10px 0 6px; border-bottom: 3px solid var(--ink); }
   .col-head span { padding-left: 14px; }
   .edit-row .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .edit-row .confirm { grid-column: 1 / -1; }
+}
+/* Řádky tu končí dřív než čára sekce, proto se Zobrazit drží u názvu a ne na kraji */
+@media (min-width: 1480px) {
+  .past-sect summary::after { margin-left: 1.5rem; }
 }
 @media (max-width: 1200px) {
   .row.idea-row { grid-template-columns: 30px minmax(0, 1fr) 12rem 44px 44px; grid-template-areas: "mark name name name name" "mark price conv link del"; column-gap: 10px; row-gap: 2px; }
@@ -284,7 +300,10 @@ dialog::backdrop { background: rgb(8 14 40 / .62); }
   .stages label { flex-direction: column; gap: 2px; border-radius: 18px; padding-block: 8px; font-size: var(--t-small); }
   .content { padding: 0 16px calc(104px + env(safe-area-inset-bottom)); }
   main { padding-top: 10px; }
-  .hero { gap: 12px 16px; padding: 8px 0 0; }
+  .hero { align-items: flex-start; gap: 12px 16px; padding: 8px 0 0; }
+  .hero-acts .btn.quiet { padding-inline: 0; }
+  .past-sect summary::after { margin-right: 0; }
+  .edit-row .count { flex: 1 1 8rem; }
   .disc { width: 84px; height: 84px; }
   .disc b { font-size: var(--t-title); }
   .disc b.word { font-size: var(--t-head); }
@@ -307,7 +326,11 @@ dialog::backdrop { background: rgb(8 14 40 / .62); }
   .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 @media (hover: none) { .keys { display: none; } }
-@media (prefers-reduced-motion: reduce) { .fresh .mark { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fresh .mark { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@media (pointer: coarse) { .name { min-height: 44px; } }
 @media (forced-colors: active) { .nav-item[aria-current], .stages label:has(:checked) { border: 3px solid Highlight; } .disc { border: 3px solid CanvasText; } }
 </style>
 </head>
@@ -352,7 +375,10 @@ dialog::backdrop { background: rgb(8 14 40 / .62); }
         <div class="page-head">
           <h1 class="title" id="ideasTitle" tabindex="-1">Nápady</h1>
           <p class="lead">Nápady bez osoby a události. Až se některý hodí, zařaď ho jako dárek.</p>
-          <button type="button" class="btn blue" id="addIdea" data-fk="add-idea" title="Zkratka: I"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nový nápad</button>
+          <div class="hero-acts">
+            <button type="button" class="btn blue" id="addIdea" data-fk="add-idea" title="Zkratka: I"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nový nápad</button>
+            <button type="button" class="btn" id="photoIdea" data-fk="photo-idea">Z fotky</button>
+          </div>
         </div>
         <ul class="rows" id="ideaList"></ul>
       </section>
@@ -388,7 +414,7 @@ dialog::backdrop { background: rgb(8 14 40 / .62); }
         <div class="block">
           <div class="sect-head"><h2>Záloha</h2></div>
           <p class="lead" id="backupNote"></p>
-          <p class="hint">Data jsou uložená jen v tomto prohlížeči.</p>
+          <p class="hint" id="storeNote">Data jsou uložená jen v tomto prohlížeči.</p>
           <div class="dlg-foot">
             <button type="button" class="btn blue" id="export">Stáhnout zálohu</button>
             <button type="button" class="btn" id="import">Nahrát zálohu ze souboru</button>
@@ -396,8 +422,36 @@ dialog::backdrop { background: rgb(8 14 40 / .62); }
           <input type="file" id="importFile" accept="application/json,.json" hidden>
         </div>
         <div class="block">
+          <div class="sect-head"><h2>Synchronizace</h2></div>
+          <p class="hint">Data se šifrovaně ukládají do tvého soukromého Gistu na GitHubu a slučují se mezi zařízeními. Na každém zařízení zadej stejný token a stejné heslo.</p>
+          <form class="add" id="syncForm" novalidate>
+            <label class="field"><span>Token GitHubu</span><input id="syncToken" type="password" autocomplete="off" spellcheck="false" aria-describedby="syncErr"></label>
+            <label class="field"><span>Heslo k šifrování</span><input id="syncPass" type="password" autocomplete="new-password" aria-describedby="syncErr"></label>
+            <button type="submit" class="btn blue" id="syncConnect">Propojit</button>
+          </form>
+          <details class="more" id="syncHelp"><summary>Jak získat token</summary>
+            <ol class="steps">
+              <li>Na GitHubu otevři Settings → Developer settings → Personal access tokens → Fine-grained tokens a dej Generate new token.</li>
+              <li>Vyplň název, třeba Dárky, a platnost, třeba rok.</li>
+              <li>V Permissions u Account permissions nastav Gists na Read and write. Nic dalšího nepovoluj.</li>
+              <li>Token zkopíruj a vlož sem. Heslo si vymysli; bez něj data v Gistu nikdo nepřečte, ani GitHub. Zapomenuté heslo nejde obnovit.</li>
+            </ol>
+          </details>
+          <div class="hero-acts" id="syncOn" hidden>
+            <button type="button" class="btn" id="syncNow">Synchronizovat teď</button>
+            <button type="button" class="btn quiet" id="syncOff">Odpojit toto zařízení</button>
+          </div>
+          <p class="hint" id="syncNote" aria-live="polite"></p>
+          <p class="hint warn" id="syncErr" aria-live="polite"></p>
+        </div>
+        <div class="block">
           <div class="sect-head"><h2>Kurzy měn</h2></div>
-          <p class="hint">Zadáváš ručně. Koupený dárek si drží kurz z doby nákupu, přepočet se zaokrouhluje na desítky Kč.</p>
+          <p class="hint">Kurzy se dají stáhnout z Evropské centrální banky přes frankfurter.dev, nebo zadat ručně. Koupený dárek si drží kurz z doby nákupu, přepočet se zaokrouhluje na desítky Kč.</p>
+          <div class="rate-sync">
+            <button type="button" class="btn" id="fetchRates">Stáhnout aktuální kurzy</button>
+            <label class="check"><input type="checkbox" id="autoRates"> Stahovat automaticky jednou denně</label>
+          </div>
+          <p class="hint" id="ratesNote" aria-live="polite"></p>
           <div class="rows" id="rateRows"></div>
           <details class="more" id="moreRatesBox">
           <summary>Další měny</summary>
@@ -523,6 +577,30 @@ dialog::backdrop { background: rgb(8 14 40 / .62); }
   </form>
 </dialog>
 
+<dialog id="photoDlg" aria-labelledby="photoTitle">
+  <div class="dlg">
+    <div class="dlg-head">
+      <h2 id="photoTitle">Nápad z fotky</h2>
+      <button type="button" class="round" id="pClose" aria-label="Zavřít"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <ol class="steps">
+      <li><p>Zkopíruj zadání a otevři chat Claude. Stačí bezplatný účet.</p>
+        <div class="hero-acts">
+          <button type="button" class="btn blue" id="pCopy">Zkopírovat zadání</button>
+          <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Otevřít claude.ai</a>
+        </div>
+        <p class="hint" id="pCopied" aria-live="polite"></p>
+        <details class="more"><summary>Zobrazit zadání</summary><textarea id="pPrompt" rows="8" readonly></textarea></details>
+      </li>
+      <li><p>Do chatu vlož zadání a přilož fotku. Claude výrobek dohledá na internetu a najde nejlevnější nabídku. Odpověď zkopíruj sem.</p>
+        <div class="field"><label for="pAnswer">Odpověď z chatu</label><textarea id="pAnswer" rows="5" aria-describedby="pErr" placeholder='{"nazev": …}'></textarea><p class="hint warn" id="pErr" aria-live="polite"></p></div>
+      </li>
+    </ol>
+    <p class="hint">Fotka jde jen do chatu Claude, appka ji nevidí ani neodesílá.</p>
+    <div class="dlg-foot"><div class="end"><button type="button" class="btn" id="pCancel">Zrušit</button><button type="button" class="btn blue" id="pLoad">Načíst do nápadu</button></div></div>
+  </div>
+</dialog>
+
 <dialog id="importDlg" aria-labelledby="importTitle">
   <div class="dlg">
     <div class="dlg-head"><h2 id="importTitle">Nahrát zálohu?</h2></div>
@@ -565,7 +643,7 @@ function fmtCur(v, code) {
 const rateFmt = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 4 });
 
 let state = { people: [], events: [], gifts: [], rates: {}, ideas: [] };
-let meta = { lastExport: null };
+let meta = { lastExport: null, autoRates: false, ratesAt: null, ratesDate: '' };
 let ui = { q: '', fe: '', page: '' };
 let storageOk = true, loadFailed = false, corruptKey = '', repairKey = '', loadNote = '';
 let normalizeNotes = { badCurrency: 0, badRates: 0, badIdeas: 0, badIdeaLinks: 0 };
@@ -676,8 +754,11 @@ function load() {
   }
   const m = readJson(META_KEY);
   if (m && typeof m.lastExport === 'number') meta.lastExport = m.lastExport;
+  if (m && m.autoRates === true) meta.autoRates = true;
+  if (m && typeof m.ratesAt === 'number') meta.ratesAt = m.ratesAt;
+  if (m && typeof m.ratesDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.ratesDate)) meta.ratesDate = m.ratesDate;
 }
-const save = () => { changeSeq++; storageOk = writeJson(KEY, state); };
+const save = () => { changeSeq++; storageOk = writeJson(KEY, state); if (!syncApplying) scheduleSync(); };
 
 /* ---------- Pomocníci ---------- */
 function el(tag, props = {}, ...kids) {
@@ -851,18 +932,18 @@ function priceCell(g) {
   return cell;
 }
 /* Druhý řádek pod názvem: pro koho, událost (při hledání) a poznámka. U zamčené události se jméno neopakuje. */
-function giftMeta(g, p, s, e, withEvent) {
-  const lockedHere = !withEvent && !!lockedPerson(e);
+function giftMeta(g, p, s, e, withEvent, grouped) {
+  const lockedHere = grouped || (!withEvent && !!lockedPerson(e));
   const parts = [lockedHere ? '' : p.name, withEvent ? (e ? e.name : 'bez události') : '', g.note].filter(Boolean);
   return el('span', { class: 'meta', title: g.note || null }, el('span', { class: 'sr-only', textContent: s.name + ', pro ' + (lockedHere ? p.name + ' ' : '') }), parts.join(' · '));
 }
-function giftRow(g, withEvent) {
+function giftRow(g, withEvent, grouped) {
   const url = safeUrl(g.link), s = statusOf(g.status), p = person(g.personId), e = eventById(g.eventId);
   const row = el('li', { class: 'row gift' + (g.id === freshId ? ' fresh' : ''), dataset: { id: g.id } },
     mark(g.status),
     el('div', { class: 'what' },
       el('button', { type: 'button', class: 'name', textContent: g.name, dataset: { fk: 'g-' + g.id }, on: { click: () => openGift(g) } }),
-      giftMeta(g, p, s, e, withEvent)),
+      giftMeta(g, p, s, e, withEvent, grouped)),
     priceCell(g),
     url ? el('a', { class: 'round', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Otevřít odkaz', aria: { label: 'Otevřít odkaz: ' + g.name } }, icon('link')) : null,
     s.next ? el('button', { type: 'button', class: 'btn quiet act', textContent: s.next, dataset: { fk: 'a-' + g.id }, aria: { label: s.next + ': ' + g.name }, on: { click: () => stageClick(g.id, STATUSES[STATUSES.indexOf(s) + 1].id) } })
@@ -882,6 +963,18 @@ function sections(list, withEvent, openDone) {
     const d = el('details', { class: 'sect past-sect' }, el('summary', { dataset: { fk: 'done' }, on: { click: () => { doneOpen = !d.open; } } }, head), ul);
     d.open = doneOpen || items.some(g => g.id === freshId);
     return d;
+  });
+}
+/* Událost s dárky pro víc lidí se dělí po lidech; stav dárku ukazuje značka a tlačítko v řádku */
+function personSections(list) {
+  const ids = [...new Set(list.map(g => g.personId))].sort((a, b) => person(a).name.localeCompare(person(b).name, 'cs'));
+  const rank = g => STATUSES.findIndex(s => s.id === g.status);
+  return ids.map(id => {
+    const items = list.filter(g => g.personId === id).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'cs'));
+    const buy = items.filter(g => !isBought(g)).length, give = items.filter(g => g.status === 'koupeno').length;
+    const sum = [buy ? 'koupit ' + buy : '', give ? 'předat ' + give : ''].filter(Boolean).join(', ') || 'vše předáno';
+    return el('section', { class: 'sect' }, el('div', { class: 'sect-head' }, el('h2', { textContent: person(id).name }), el('span', { class: 'n', textContent: sum })),
+      el('ul', { class: 'rows' }, items.map(g => giftRow(g, false, true))));
   });
 }
 const addGiftBtn = (label = 'Přidat dárek', cls = 'btn blue') => el('button', { type: 'button', class: cls, dataset: { fk: 'add-gift' }, title: 'Zkratka: N', on: { click: () => openGift(null) } }, icon('plus'), label);
@@ -933,34 +1026,34 @@ function renderGifts() {
       when ? el('p', { class: 'when' }, when.charAt(0).toUpperCase() + when.slice(1), !past && daysUntil(e.date) > 0 ? el('span', { class: 'sr-only', textContent: ', zbývá ' + daysUntil(e.date) + ' ' + dayWord(daysUntil(e.date)) }) : null) : null,
       who ? el('p', {}, 'Jen pro osobu: ', el('b', { textContent: who.name })) : null,
       buyText ? el('p', { class: 'lead', textContent: buyText }) : null,
-      past ? el('div', { class: 'hero-acts' },
-        el('button', { type: 'button', class: 'btn blue', textContent: 'Hotovo, smazat událost', dataset: { fk: 'finish' }, on: { click: ev => askFinish(e, ev.currentTarget.closest('.hero'), ev.currentTarget) } }),
-        addGiftBtn('Přidat dárek', 'btn'))
-        : addGiftBtn()));
-  const body = list.length ? sections(list, false, past).filter(Boolean)
+      el('div', { class: 'hero-acts' }, addGiftBtn(),
+        past ? el('button', { type: 'button', class: 'btn', textContent: 'Hotovo, smazat událost', dataset: { fk: 'finish' }, on: { click: ev => askFinish(e, ev.currentTarget.closest('.hero'), ev.currentTarget, false) } })
+          : el('button', { type: 'button', class: 'btn quiet', textContent: 'Nový nápad', title: 'Zkratka: I', dataset: { fk: 'add-idea' }, on: { click: () => openIdea(null) } }))));
+  const body = list.length ? (new Set(list.map(g => g.personId)).size > 1 ? personSections(list) : sections(list, false, past).filter(Boolean))
     : state.ideas.length ? [el('div', { class: 'empty' }, el('button', { type: 'button', class: 'btn', textContent: 'Vybrat z nápadů (' + state.ideas.length + ')', on: { click: () => goPage('ideas') } }))] : [];
   box.replaceChildren(head, ...body);
 }
 
 /* Proběhlá událost se odškrtne celá i s dárky; lidé a nápady zůstávají */
-function askFinish(ev, host, btn) {
+function askFinish(ev, host, btn, onManage) {
   const list = giftsOf(ev.id), open = list.filter(g => g.status !== 'predano');
+  if (onManage && !list.length) { finishEvent(ev, true); return; }
   const text = (list.length ? 'Smazat událost ' + ev.name + ' a s ní ' + gifts(list.length) + '?' : 'Smazat událost ' + ev.name + '? Nemá žádné dárky.')
     + ' Lidé a nápady zůstanou.' + (open.length ? ' Ještě nepředané:' : '');
   confirmBox(host, text, open.length ? el('ul', {}, ...open.map(g => el('li', { textContent: g.name + ' (' + person(g.personId).name + ', ' + statusOf(g.status).name.toLowerCase() + ')' }))) : null,
-    'Smazat událost', () => finishEvent(ev), () => btn.focus());
+    'Smazat událost', () => finishEvent(ev, onManage), () => btn.focus());
 }
-function finishEvent(ev) {
-  const gone = state.gifts.filter(g => g.eventId === ev.id);
+function finishEvent(ev, onManage) {
+  const gone = state.gifts.filter(g => g.eventId === ev.id), before = state.gifts.slice();
   undoable('Událost ' + ev.name + ' smazána' + (gone.length ? ' i s dárky (' + gone.length + ')' : ''), () => {
     state.gifts = state.gifts.filter(g => g.eventId !== ev.id);
     state.events = state.events.filter(x => x !== ev);
   }, () => {
     state.events.push(ev);
-    state.gifts.push(...gone);
-    ui.fe = ev.id; ui.page = ''; ui.q = ''; $('q').value = '';
-  }, 'ev-' + ev.id);
-  window.scrollTo(0, 0);
+    state.gifts = before.filter(g => gone.includes(g) || state.gifts.includes(g)).concat(state.gifts.filter(g => !before.includes(g)));
+    if (!onManage) { ui.fe = ev.id; ui.page = ''; ui.q = ''; $('q').value = ''; }
+  }, onManage ? 'ex-' + ev.id : 'ev-' + ev.id);
+  if (!onManage) window.scrollTo(0, 0);
   pageTitle()?.focus({ preventScroll: true });
 }
 
@@ -1078,7 +1171,7 @@ function renderManage() {
     lock.addEventListener('change', () => requestLock(ev, lock, row));
     row.append(field('Název', nameInput(ev, 'en-' + ev.id), 'grow'), field('Datum', date), field('Jen pro osobu', lock),
       el('span', { class: 'count', textContent: gifts(giftsOf(ev.id).length) }),
-      roundBtn('trash', 'Smazat událost ' + ev.name, () => deleteEvent(ev), 'danger', 'ex-' + ev.id));
+      roundBtn('trash', 'Smazat událost ' + ev.name, e => pastEvents().includes(ev) ? askFinish(ev, row, e.currentTarget, true) : deleteEvent(ev), 'danger', 'ex-' + ev.id));
     return el('div', {}, row);
   };
   const upcoming = activeEvents(), gone = pastEvents();
@@ -1102,6 +1195,211 @@ function setRate(code, n) {
   if (n == null) delete state.rates[code]; else state.rates[code] = n;
   if (n != null) state.gifts.forEach(g => { if (g.currency === code && isBought(g) && g.rateUsed == null) g.rateUsed = n; });
   save();
+}
+/* Jediný požadavek do sítě: kurzy ECB přes frankfurter.dev. Posílá se jen seznam měn, žádná data o dárcích. */
+const RATES_URL = 'https://api.frankfurter.dev/v1/latest?base=CZK';
+let ratesBusy = false;
+async function fetchRates(manual) {
+  if (ratesBusy) return;
+  ratesBusy = true;
+  const btn = $('fetchRates');
+  btn.disabled = true;
+  btn.textContent = 'Stahuji kurzy…';
+  try {
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+    let data;
+    try {
+      const res = await fetch(RATES_URL, { signal: ctrl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (!res.ok) throw new Error('http ' + res.status);
+      data = await res.json();
+    } finally { clearTimeout(timer); }
+    if (!data || typeof data.rates !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) throw new Error('bad data');
+    const next = {};
+    for (const code of currencyCodes()) {
+      const x = data.rates[code];
+      if (typeof x === 'number' && isFinite(x) && x > 0) next[code] = Math.round(1e3 / x) / 1e3;
+    }
+    const codes = Object.keys(next);
+    if (!codes.length) throw new Error('no rates');
+    const missing = currencyCodes().filter(c => !(c in next) && (state.rates[c] != null || usedCount(c)));
+    const prevRates = { ...state.rates }, prevUsed = state.gifts.map(g => [g, g.rateUsed]);
+    const prevMeta = { ratesAt: meta.ratesAt, ratesDate: meta.ratesDate };
+    const apply = () => { codes.forEach(c => setRate(c, next[c])); };
+    meta.ratesAt = Date.now(); meta.ratesDate = data.date;
+    writeJson(META_KEY, meta);
+    const msg = 'Kurzy ECB z ' + shortDate(data.date) + ' stažené' + (missing.length ? '. Ručně zůstává: ' + missing.join(', ') : '');
+    if (manual) undoable(msg, apply, () => { state.rates = prevRates; prevUsed.forEach(([g, v]) => { g.rateUsed = v; }); Object.assign(meta, prevMeta); writeJson(META_KEY, meta); });
+    else { apply(); render(); }
+  } catch (err) {
+    if (manual) $('ratesNote').textContent = navigator.onLine === false ? 'Jsi offline. Kurzy zůstávají, jak byly; můžeš je zadat ručně.' : 'Kurzy se nepodařilo stáhnout. Zkus to později, nebo je zadej ručně.';
+  } finally {
+    ratesBusy = false;
+    btn.disabled = false;
+    btn.textContent = 'Stáhnout aktuální kurzy';
+  }
+}
+/* ---------- Synchronizace: šifrovaný soukromý Gist na GitHubu ----------
+   Do Gistu jde jen zašifrovaný obsah (AES-GCM, klíč z hesla). Slučuje se po položkách proti
+   poslední společné verzi: co se změnilo jen na jedné straně, vyhraje; při změně na obou vyhraje toto zařízení. */
+const SYNC_KEY = 'darky-sync', BASE_KEY = 'darky-sync-base', GIST_FILE = 'darky.json', GIST_DESC = 'Dárky – šifrovaná synchronizace';
+let sync = null, syncBusy = false, syncApplying = false, syncAgain = false, syncTimer = null;
+let syncState = { at: null, error: '', busy: false };
+class SyncError extends Error { constructor(kind, msg) { super(msg || kind); this.kind = kind; } }
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x));
+function toB64(bytes) { let out = ''; for (let i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(out); }
+const fromB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+let keyCache = { id: '', key: null };
+async function deriveKey(pass, salt) {
+  const id = pass + '|' + toB64(salt);
+  if (keyCache.id === id) return keyCache.key;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  keyCache = { id, key };
+  return key;
+}
+async function seal(data, salt) {
+  salt = salt || crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(sync.pass, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(data))));
+  return JSON.stringify({ app: 'darky', v: 1, salt: toB64(salt), iv: toB64(iv), data: toB64(ct) });
+}
+async function unseal(text) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { throw new SyncError('format'); }
+  if (!o || o.app !== 'darky' || o.v !== 1) throw new SyncError('format');
+  const salt = fromB64(o.salt), key = await deriveKey(sync.pass, salt);
+  let plain;
+  try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(o.iv) }, key, fromB64(o.data)); } catch (e) { throw new SyncError('pass'); }
+  return { data: JSON.parse(new TextDecoder().decode(plain)), salt };
+}
+async function gh(path, opts = {}) {
+  let res;
+  try {
+    res = await fetch('https://api.github.com' + path, { ...opts, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + sync.token, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  } catch (e) { throw new SyncError('offline'); }
+  if (res.status === 401 || res.status === 403) throw new SyncError('token');
+  if (res.status === 404) throw new SyncError('missing');
+  if (!res.ok) throw new SyncError('http', 'HTTP ' + res.status);
+  return res.json();
+}
+async function readGist(id) {
+  const g = await gh('/gists/' + id);
+  const f = g.files && g.files[GIST_FILE];
+  if (!f) throw new SyncError('missing');
+  if (!f.truncated) return f.content;
+  const raw = await fetch(f.raw_url, { cache: 'no-store', credentials: 'omit' });
+  if (!raw.ok) throw new SyncError('http');
+  return raw.text();
+}
+async function findGist() {
+  const list = await gh('/gists?per_page=100');
+  const g = list.find(x => x.description === GIST_DESC && x.files && x.files[GIST_FILE]);
+  return g ? g.id : null;
+}
+function mergeList(b, l, r) {
+  const bm = new Map(b.map(x => [x.id, x])), rm = new Map(r.map(x => [x.id, x])), seen = new Set(), out = [];
+  for (const x of l) {
+    seen.add(x.id);
+    const bx = bm.get(x.id), rx = rm.get(x.id);
+    if (!bx) out.push(x);
+    else if (!rx) { if (canon(x) !== canon(bx)) out.push(x); }
+    else out.push(canon(x) === canon(bx) ? rx : x);
+  }
+  for (const y of r) {
+    if (seen.has(y.id)) continue;
+    const bx = bm.get(y.id);
+    if (!bx || canon(y) !== canon(bx)) out.push(y);
+  }
+  return out;
+}
+function mergeRates(b, l, r) {
+  const out = {};
+  for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) {
+    const lv = l[k], rv = r[k], bv = b[k];
+    if (lv === undefined) { if (rv !== bv) out[k] = rv; }
+    else if (rv === undefined) { if (lv !== bv) out[k] = lv; }
+    else out[k] = lv === bv ? rv : lv;
+  }
+  return out;
+}
+function merge3(b, l, r) {
+  b = b || { people: [], events: [], gifts: [], rates: {}, ideas: [] };
+  const m = { people: mergeList(b.people, l.people, r.people), events: mergeList(b.events, l.events, r.events),
+    gifts: mergeList(b.gifts, l.gifts, r.gifts), rates: mergeRates(b.rates, l.rates, r.rates), ideas: mergeList(b.ideas, l.ideas, r.ideas) };
+  /* Dárek nesmí přijít o osobu ani událost, kterou druhé zařízení mezitím smazalo */
+  const back = (list, id) => l[list].find(x => x.id === id) || r[list].find(x => x.id === id);
+  for (const g of m.gifts) {
+    if (!m.people.some(p => p.id === g.personId)) { const p = back('people', g.personId); if (p) m.people.push(p); }
+    if (g.eventId && !m.events.some(e => e.id === g.eventId)) { const e = back('events', g.eventId); if (e) m.events.push(e); }
+  }
+  return m;
+}
+function scheduleSync(ms = 4000) {
+  if (!sync) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => runSync(false), ms);
+}
+async function runSync(manual) {
+  if (!sync) return null;
+  if (syncBusy) { syncAgain = true; return null; }
+  if (!manual && document.querySelector('dialog[open]')) { scheduleSync(); return null; }
+  syncBusy = true; syncState.busy = true; syncState.error = ''; renderSync();
+  const startSeq = changeSeq;
+  let err = null;
+  try {
+    if (!sync.gistId) sync.gistId = await findGist();
+    let remote = null, salt = null;
+    if (sync.gistId) {
+      try { const o = await unseal(await readGist(sync.gistId)); remote = normalize(o.data); salt = o.salt; }
+      catch (e) { if (e.kind !== 'missing') throw e; sync.gistId = null; }
+    }
+    const stored = readJson(BASE_KEY);
+    const base = stored && stored.gistId && stored.gistId === sync.gistId ? stored.data : null;
+    const local = JSON.parse(JSON.stringify(state));
+    const merged = remote ? normalize(merge3(base, local, remote)) : local;
+    if (!remote || canon(merged) !== canon(remote)) {
+      const content = await seal(merged, salt);
+      if (sync.gistId) await gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content } } }) });
+      else sync.gistId = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: GIST_DESC, public: false, files: { [GIST_FILE]: { content } } }) })).id;
+    }
+    if (changeSeq !== startSeq) syncAgain = true;
+    else {
+      if (canon(merged) !== canon(local)) {
+        syncApplying = true;
+        state = merged; save(); render();
+        syncApplying = false;
+      }
+      writeJson(BASE_KEY, { gistId: sync.gistId, data: merged });
+    }
+    syncState.at = Date.now();
+    writeJson(SYNC_KEY, { ...sync, at: syncState.at });
+  } catch (e) {
+    err = e instanceof SyncError ? e : new SyncError('http', String(e && e.message));
+    syncState.error = { offline: 'Bez připojení. Synchronizuje se, až bude síť.', token: 'Token neplatí, vypršel, nebo nemá právo na Gisty. Vlož nový.', pass: 'Heslo nesedí k datům v Gistu. Zadej stejné heslo jako na ostatních zařízeních.', format: 'Gist neobsahuje data Dárků.' }[err.kind] || 'Synchronizace se nepovedla (' + err.message + '). Zkusí se to znovu.';
+  } finally {
+    syncApplying = false; syncBusy = false; syncState.busy = false;
+    renderSync();
+    if (syncAgain) { syncAgain = false; scheduleSync(1000); }
+  }
+  return err;
+}
+function renderSync() {
+  const on = !!sync;
+  $('syncForm').hidden = $('syncHelp').hidden = on;
+  $('syncOn').hidden = !on;
+  $('syncNow').disabled = syncState.busy;
+  const at = syncState.at ? new Date(syncState.at) : null;
+  $('syncNote').textContent = !on ? '' : syncState.busy ? 'Synchronizuji…'
+    : at ? 'Synchronizováno ' + (at.toDateString() === new Date().toDateString() ? 'dnes' : shortDate(at.toISOString().slice(0, 10))) + ' v ' + at.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + '.'
+    : 'Propojeno.';
+  $('syncErr').textContent = syncState.error || '';
+  $('storeNote').textContent = on ? 'Data jsou v tomto prohlížeči a šifrovaně v Gistu na GitHubu.' : 'Data jsou uložená jen v tomto prohlížeči.';
+}
+function loadSync() {
+  const s = readJson(SYNC_KEY);
+  if (s && typeof s.token === 'string' && typeof s.pass === 'string') { sync = { token: s.token, pass: s.pass, gistId: typeof s.gistId === 'string' ? s.gistId : null }; syncState.at = typeof s.at === 'number' ? s.at : null; }
 }
 function rateRow(code) {
   const used = usedCount(code);
@@ -1130,6 +1428,9 @@ function renderData() {
   const inUse = c => state.rates[c] != null || usedCount(c) > 0 || !DEFAULT_CURRENCIES.includes(c);
   $('rateRows').replaceChildren(...currencyCodes().filter(inUse).map(rateRow));
   $('moreRates').replaceChildren(...currencyCodes().filter(c => !inUse(c)).map(rateRow));
+  $('autoRates').checked = meta.autoRates;
+  renderSync();
+  $('ratesNote').textContent = meta.ratesDate ? 'Naposledy staženo: kurzy ECB z ' + shortDate(meta.ratesDate) : '';
   $('theme').value = ['dark', 'system'].includes(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : '';
 }
 
@@ -1503,8 +1804,9 @@ function convertIdea(id) {
   if (i) openGift(null, i);
 }
 /* Bez id zapisuje nový nápad */
-function openIdea(id) {
-  const i = id ? state.ideas.find(x => x.id === id) : { text: '', note: '', link: '', price: null, currency: CZK };
+function openIdea(id, pre) {
+  const blank = { text: '', note: '', link: '', price: null, currency: CZK };
+  const i = id ? state.ideas.find(x => x.id === id) : { ...blank, ...pre };
   if (!i) return;
   ideaEditId = id;
   $('ideaDlgTitle').textContent = id ? 'Upravit nápad' : 'Nový nápad';
@@ -1517,7 +1819,8 @@ function openIdea(id) {
   $('iText').removeAttribute('aria-invalid');
   $('iLink').removeAttribute('aria-invalid');
   showIdeaDiscard(false);
-  ideaOpenedAs = ideaSnapshot();
+  /* Předvyplněný nápad z fotky se při zavření taky ptá, ať se nepřijde o přečtená data */
+  ideaOpenedAs = pre ? '' : ideaSnapshot();
   $('ideaDlg').showModal();
   $('iText').focus();
 }
@@ -1560,6 +1863,68 @@ $('iCancelEdit').addEventListener('click', requestIdeaClose);
 $('iDiscardYes').addEventListener('click', () => $('ideaDlg').close());
 $('iDiscardNo').addEventListener('click', () => { showIdeaDiscard(false); $('iText').focus(); });
 guardEscape($('ideaDlg'), () => ideaSnapshot() !== ideaOpenedAs, $('iDiscard'), showIdeaDiscard, $('iText'));
+/* ---------- Nápad z fotky: fotku přečte chat Claude, appka převezme odpověď ---------- */
+const PHOTO_PROMPT = `Na přiložené fotce je věc, kterou si chci zapsat jako nápad na dárek.
+1. Poznej, co to je (značka, model, varianta).
+2. Vyhledej ji na internetu a najdi nejlevnější nabídku v obchodě, který doručuje do Česka. Porovnej víc obchodů, klidně přes srovnávače jako Heureka.cz nebo Zbozi.cz, ale odkaz dej přímo na stránku výrobku v obchodě. Cenu ber ze stránky, kterou jsi opravdu otevřel.
+3. Odpověz pouze tímto JSON bez dalšího textu:
+{"nazev": "krátký název: značka a typ výrobku", "poznamka": "jedna až dvě věty: co to je, varianta (barva, velikost) a název obchodu s nejlevnější nabídkou", "cena": číslo nebo null, "mena": "kód měny, např. CZK", "odkaz": "adresa nejlevnější nabídky, nebo null"}
+Nic si nedomýšlej. Když výrobek nenajdeš nebo si nejsi jistý, že jde o stejný kus, dej cenu a odkaz null a napiš to do poznámky.`;
+function parsePhotoAnswer(raw) {
+  const t = String(raw).replace(/```(?:json)?/gi, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  let o;
+  try { o = JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; }
+  if (!o || typeof o !== 'object') return null;
+  const str = v => (typeof v === 'string' ? v.trim() : '');
+  const text = str(o.nazev || o.name).slice(0, 200);
+  if (!text) return null;
+  let note = str(o.poznamka || o.note);
+  const price = typeof o.cena === 'number' ? (o.cena >= 0 && isFinite(o.cena) ? o.cena : null) : parseAmount(str(o.cena).replace(/\s/g, ''));
+  let currency = str(o.mena).toUpperCase().replace('KČ', CZK);
+  if (!/^[A-Z]{3}$/.test(currency)) currency = CZK;
+  let keepPrice = price;
+  /* Měnu, kterou appka nezná, nechá v poznámce, ať se nic neztratí */
+  if (price != null && currency !== CZK && !currencyCodes().includes(currency)) {
+    note = (note ? note + ' ' : '') + 'Cena z fotky: ' + price + ' ' + currency + '.';
+    keepPrice = null; currency = CZK;
+  }
+  const link = withScheme(str(o.odkaz));
+  return { text, note, link: link && safeUrl(link) ? link : '', price: keepPrice, currency };
+}
+function openPhoto() {
+  $('pPrompt').value = PHOTO_PROMPT;
+  $('pAnswer').value = '';
+  $('pErr').textContent = $('pCopied').textContent = '';
+  $('pAnswer').removeAttribute('aria-invalid');
+  $('photoDlg').showModal();
+  $('pCopy').focus();
+}
+$('photoIdea').addEventListener('click', openPhoto);
+$('pCopy').addEventListener('click', async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(PHOTO_PROMPT); ok = true; } catch (e) {
+    const box = $('pPrompt');
+    box.closest('details').open = true;
+    box.select();
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+  }
+  $('pCopied').textContent = ok ? 'Zadání je zkopírované. Vlož ho do chatu a přilož fotku.' : 'Zkopírovat nešlo. Označ zadání níže a zkopíruj ho ručně.';
+});
+$('pLoad').addEventListener('click', () => {
+  const res = parsePhotoAnswer($('pAnswer').value);
+  if (!res) {
+    $('pErr').textContent = $('pAnswer').value.trim() ? 'V odpovědi chybí název nápadu ve formátu JSON. Zkopíruj celou odpověď z chatu.' : 'Vlož sem odpověď z chatu.';
+    $('pAnswer').setAttribute('aria-invalid', 'true');
+    $('pAnswer').focus();
+    return;
+  }
+  $('photoDlg').close();
+  openIdea(null, res);
+});
+$('pClose').addEventListener('click', () => $('photoDlg').close());
+$('pCancel').addEventListener('click', () => $('photoDlg').close());
 function deleteIdea(id) {
   const i = state.ideas.find(x => x.id === id);
   if (!i) return;
@@ -1604,6 +1969,50 @@ $('addRate').addEventListener('submit', e => {
   setRate(code, n);
   e.target.reset(); render(); codeEl.focus();
   announce('Měna ' + code + ' přidána');
+});
+$('fetchRates').addEventListener('click', () => fetchRates(true));
+$('syncForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const token = $('syncToken').value.trim(), pass = $('syncPass').value;
+  const fail = (f, msg) => { syncState.error = msg; renderSync(); f.setAttribute('aria-invalid', 'true'); f.focus(); };
+  $('syncToken').removeAttribute('aria-invalid'); $('syncPass').removeAttribute('aria-invalid');
+  if (!token) return fail($('syncToken'), 'Vlož token z GitHubu.');
+  if (pass.length < 8) return fail($('syncPass'), 'Heslo musí mít aspoň 8 znaků.');
+  if (!window.crypto?.subtle) return fail($('syncPass'), 'Tento prohlížeč neumí šifrovat. Otevři appku přes https.');
+  sync = { token, pass, gistId: null };
+  syncState = { at: null, error: '', busy: false };
+  $('syncConnect').disabled = true;
+  const err = await runSync(true);
+  $('syncConnect').disabled = false;
+  if (err && ['token', 'pass', 'format'].includes(err.kind)) {
+    const msg = syncState.error;
+    sync = null; syncState.error = msg;
+    renderSync();
+    (err.kind === 'token' ? $('syncToken') : $('syncPass')).focus();
+    return;
+  }
+  writeJson(SYNC_KEY, { ...sync, at: syncState.at });
+  $('syncToken').value = $('syncPass').value = '';
+  renderSync();
+  $('syncNow').focus();
+  announce('Synchronizace zapnutá');
+});
+$('syncNow').addEventListener('click', () => runSync(true));
+$('syncOff').addEventListener('click', () => {
+  sync = null; syncState = { at: null, error: '', busy: false };
+  try { localStorage.removeItem(SYNC_KEY); localStorage.removeItem(BASE_KEY); } catch (e) { /* nic */ }
+  clearTimeout(syncTimer);
+  renderSync();
+  $('syncToken').focus();
+  announce('Zařízení odpojeno. Data tady zůstávají.');
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(300); });
+window.addEventListener('online', () => scheduleSync(300));
+setInterval(() => { if (document.visibilityState === 'visible') scheduleSync(0); }, 120000);
+$('autoRates').addEventListener('change', e => {
+  meta.autoRates = e.target.checked;
+  writeJson(META_KEY, meta);
+  if (meta.autoRates) fetchRates(false);
 });
 $('theme').addEventListener('change', e => {
   const t = e.target.value;
@@ -1665,7 +2074,7 @@ $('q').addEventListener('keydown', e => { if (e.key === 'Escape' && ui.q) { e.pr
 document.addEventListener('keydown', e => {
   const typing = e.target.closest?.('input:not([type="radio"]), textarea, select, [contenteditable]');
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
-    if (typing || $('giftDlg').open || $('ideaDlg').open || $('importDlg').open) return;
+    if (typing || document.querySelector('dialog[open]')) return;
     if (runUndo()) e.preventDefault();
     return;
   }
@@ -1677,9 +2086,12 @@ document.addEventListener('keydown', e => {
 });
 
 load();
+loadSync();
 normalizeUi();
 $('q').value = ui.q;
 render();
+if (meta.autoRates && !(meta.ratesAt && Date.now() - meta.ratesAt < 864e5)) fetchRates(false);
+if (sync) runSync(false);
 </script>
 </body>
 </html>

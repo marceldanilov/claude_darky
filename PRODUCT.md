@@ -28,12 +28,13 @@ Dvě rovnocenné věci:
 
 ## Capabilities and Constraints
 
-- Jeden soubor `darky.html`, funguje offline: žádný server, knihovny ani požadavky do sítě.
+- Jeden soubor `darky.html`, funguje offline: žádný server ani knihovny. Volitelné online funkce: stažení kurzů ECB z frankfurter.dev (posílá se jen žádost o kurzy) a synchronizace mezi zařízeními přes soukromý Gist na GitHubu. Do Gistu jdou data jen zašifrovaná heslem uživatele (AES-GCM); token a heslo zůstávají v prohlížeči a do záloh nejdou. Bez sítě vše funguje dál a synchronizuje se později.
 - Celé rozhraní česky.
 - Dnešní data uložená v prohlížeči (`localStorage`, klíč `darky-v1`) a starší soubory se zálohou se musí načíst beze ztráty.
-- Dárky: název, osoba, událost (obojí volitelné), stav, cena, cizí měna s ručně zadaným kurzem, odkaz, poznámka.
+- Dárky: název, osoba, událost (obojí volitelné), stav, cena, cizí měna s kurzem staženým nebo zadaným ručně, odkaz, poznámka.
 - Lidé a události; událost jde zamknout na jednu osobu (např. narozeniny).
 - Nápady, které ještě nemají konkrétní událost.
+- Nápad z fotky: appka připraví zadání pro chat Claude (claude.ai, stačí bezplatný účet), uživatel tam přiloží fotku a odpověď vloží zpět; appka z ní předvyplní nápad k potvrzení. Appka sama fotky neodesílá.
 - Proběhlou událost jde po potvrzení smazat celou i s dárky; lidé a nápady zůstávají a smazání jde vrátit.
 - Hledání, vracení provedených změn, nahrání a stažení zálohy.
 - Rozpočty a limity u lidí a událostí se ruší: nová verze je nezobrazuje ani nehlídá. Hodnoty v existujících datech se tím nemusí mazat.

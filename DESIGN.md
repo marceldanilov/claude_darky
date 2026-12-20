@@ -17,27 +17,27 @@ colors:
   fire-ink: "#b82f0d"
 typography:
   numeral:
-    fontFamily: "Century Gothic, Futura, URW Gothic, Avant Garde, Segoe UI, sans-serif"
+    fontFamily: "Bahnschrift, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "4rem"
     fontWeight: 700
     lineHeight: 1
     letterSpacing: "-0.03em"
   title:
-    fontFamily: "Century Gothic, Futura, URW Gothic, Avant Garde, Segoe UI, sans-serif"
+    fontFamily: "Bahnschrift, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "clamp(2rem, 4vw, 3rem)"
     fontWeight: 700
     lineHeight: 1.08
     letterSpacing: "-0.02em"
   heading:
-    fontFamily: "Century Gothic, Futura, URW Gothic, Avant Garde, Segoe UI, sans-serif"
+    fontFamily: "Bahnschrift, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
   body:
-    fontFamily: "Century Gothic, Futura, URW Gothic, Avant Garde, Segoe UI, sans-serif"
+    fontFamily: "Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "1rem"
     lineHeight: 1.5
   small:
-    fontFamily: "Century Gothic, Futura, URW Gothic, Avant Garde, Segoe UI, sans-serif"
+    fontFamily: "Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "0.875rem"
 rounded:
   input: "6px"
@@ -90,7 +90,7 @@ Tmavý motiv je volitelný a odvozený přes `light-dark()`; výchozí je světl
 
 ## Typography
 
-Geometrický grotesk Century Gothic ze systému, bez stahovaných písem. Mimo Windows nastupuje Futura nebo URW Gothic. Číslice jsou tabulkové.
+Dvě systémová písma, bez stahovaných souborů: nadpisy, název appky a číslice v kruhu a v navigaci jsou Bahnschrift (technické, užší), běžný text a ovládání Segoe UI. Mimo Windows nastupuje systémové písmo zařízení. Číslice jsou tabulkové.
 
 Čtyři velikosti textu (`--t-title`, `--t-head`, `--t-body`, `--t-small`) a jedna číslice v kruhu (`--t-num`). Žádné mezistupně.
 
@@ -98,7 +98,7 @@ Geometrický grotesk Century Gothic ze systému, bez stahovaných písem. Mimo W
 
 ## Layout
 
-Dva sloupce: navigace 300 px (250 px pod 1080 px) a obsah na celou zbývající šířku, na všech stránkách stejně. V navigaci je nahoře název a hledání, obojí zůstává na očích i při dlouhém seznamu událostí. Mezi bloky je velká mezera (44–48 px), uvnitř malá; navigaci dělí mezery, ne linky. Pod 760 px se navigace mění na horní pruh (název s hledáním a vodorovné události) a spodní lištu (Dárky a tři stránky). Seznam dárků je mřížka se sloupci značka, název (pod ním osoba a poznámka), cena, odkaz, akce. Nápady mají pevné sloupce cena, Zařadit jako dárek, odkaz a koš; chybějící odkaz nebo cena nic neposune. Pod 1200 px se nápad skládá do dvou řádků, na mobilu do tří.
+Dva sloupce: navigace 300 px (250 px pod 1080 px) a obsah na celou zbývající šířku, na všech stránkách stejně. V navigaci je nahoře název a hledání, obojí zůstává na očích i při dlouhém seznamu událostí. Mezi bloky je velká mezera (44–48 px), uvnitř malá; navigaci dělí mezery, ne linky. Pod 760 px se navigace mění na horní pruh (název s hledáním a vodorovné události) a spodní lištu (Dárky a tři stránky). Seznam dárků je mřížka se sloupci značka, název (pod ním osoba a poznámka), cena, odkaz, akce. Název dárku má nejvýš 40rem, cena a akce stojí hned za ním, takže oko na širokém monitoru neputuje; čára řádku a podbarvení pod myší jdou přes celou šířku. Nápady mají pevné sloupce cena, Zařadit jako dárek, odkaz a koš; chybějící odkaz nebo cena nic neposune. Pod 1200 px se nápad skládá do dvou řádků, na mobilu do tří.
 
 ## Elevation & Depth
 
@@ -112,11 +112,15 @@ Kruh (odpočet, ikonová tlačítka), kapsle (tlačítka, hledání), mírně za
 
 - **Nový nápad:** plné tlačítko na stránce Nápady, klávesa I odkudkoli; otevře stejný dialog jako úprava, Enter uloží.
 - **Hledání:** průsvitná kapsle na kobaltu pod názvem appky.
+- **Nápad z fotky:** obrysové tlačítko „Z fotky“ vedle „Nový nápad“; dialog ve dvou krocích (zkopírovat zadání a otevřít claude.ai, vložit odpověď); zadání žádá dohledání výrobku na internetu a odkaz na nejlevnější nabídku do Česka, pak se otevře běžný dialog nápadu předvyplněný k potvrzení.
+- **Synchronizace:** na stránce Záloha a kurzy formulář s tokenem GitHubu a heslem k šifrování a sbalený návod; po propojení tlačítko „Synchronizovat teď“, tiché „Odpojit toto zařízení“ a čas poslední synchronizace. Chyby (neplatný token, špatné heslo, offline) jsou česky pod tím.
+- **Kurzy měn:** obrysové tlačítko „Stáhnout aktuální kurzy“ a zaškrtávací pole pro automatické stažení jednou denně; pod nimi datum posledních kurzů. Ruční úprava kurzu zůstává.
 - **Zvýraznění řádku:** na širokém okně s myší se řádek pod kurzorem jemně podbarví.
-- **Proběhlá událost:** v záhlaví je plná akce „Hotovo, smazat událost“; potvrzení vypíše nepředané dárky.
+- **Proběhlá událost:** v záhlaví je vedle plné akce „Přidat dárek“ obrysové „Hotovo, smazat událost“. Smazání události je vždy stejné (i na stránce Lidé a události): smaže se s dárky, potvrzení vypíše nepředané, jde vrátit. U budoucí události je vedle „Přidat dárek“ tichý „Nový nápad“.
 - **Odpočet:** kruh 148 px (na mobilu 84 px); rumělkový do 30 dní, inkoustový u vzdálenějších, kobaltový, když je vše koupené, šedý po termínu.
 - **Značky stavů:** šipka (K nákupu), plný kruh (Koupeno), kruh s fajfkou (Předáno); tvar se liší i bez barvy.
-- **Řádek dárku:** název je tlačítko pro úpravu, vpravo jedna textová akce dalšího stavu. Při změně se značka „otiskne“ a řádek přejede do další sekce.
+- **Řádek dárku:** název je tlačítko pro úpravu, vpravo jedna textová akce dalšího stavu. Při změně se značka „otiskne“ a řádek přejede na nové místo.
+- **Dělení události:** má-li dárky pro víc lidí, je sekce za každou osobu (jméno a kolik zbývá koupit a předat), uvnitř nekoupené, koupené a předané. Pro jednoho člověka zůstávají sekce podle stavu.
 - **Dialog s rozepsanými změnami:** zavření i Esc se nejdřív zeptá; dotaz nahradí tlačítka.
 - **Spodní stránky v pruhu:** přilepené dole, i když je událostí hodně.
 - **Hláška:** inkoustová kapsle se žlutými tlačítky; každá změna jde vrátit.
