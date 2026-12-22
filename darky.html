@@ -1498,7 +1498,8 @@ function mergeRates(b, l, r) {
   return out;
 }
 function merge3(b, l, r) {
-  b = b || { people: [], events: [], gifts: [], rates: {}, ideas: [], history: [] };
+  /* Základ uložený starší verzí appky nemusí mít všechny seznamy */
+  b = { people: [], events: [], gifts: [], rates: {}, ideas: [], history: [], ...b };
   const m = { people: mergeList(b.people, l.people, r.people), events: mergeList(b.events, l.events, r.events),
     gifts: mergeList(b.gifts, l.gifts, r.gifts), rates: mergeRates(b.rates, l.rates, r.rates), ideas: mergeList(b.ideas, l.ideas, r.ideas), history: mergeList(b.history, l.history, r.history) };
   /* Dárek nesmí přijít o osobu ani událost, kterou druhé zařízení mezitím smazalo */
@@ -1524,9 +1525,9 @@ async function runSync(manual) {
   let err = null;
   try {
     if (!sync.gistId) sync.gistId = await findGist();
-    let remote = null, salt = null;
+    let remote = null, salt = null, oldFormat = false;
     if (sync.gistId) {
-      try { const o = await unseal(await readGist(sync.gistId)); remote = normalize(o.data); salt = o.salt; }
+      try { const o = await unseal(await readGist(sync.gistId)); remote = normalize(o.data); salt = o.salt; oldFormat = !Array.isArray(o.data.history); }
       catch (e) { if (e.kind !== 'missing') throw e; sync.gistId = null; }
     }
     /* Jiné okno mezitím uložilo změny: nejdřív je převzít, jinak by vypadaly jako smazané */
@@ -1534,6 +1535,11 @@ async function runSync(manual) {
     const stored = readJson(BASE_KEY);
     const base = stored && stored.gistId && stored.gistId === sync.gistId ? stored.data : null;
     const local = JSON.parse(JSON.stringify(state));
+    /* Data zapsal zařízení se starší verzí: historii a „Každý rok“ neznalo, takže je nesmazalo */
+    if (oldFormat && base) {
+      remote.history = base.history || [];
+      remote.events.forEach(e => { e.yearly = !!base.events.find(x => x.id === e.id)?.yearly; });
+    }
     const merged = remote ? normalize(merge3(base, local, remote)) : local;
     if (!remote || canon(merged) !== canon(remote)) {
       const content = await seal(merged, salt);
