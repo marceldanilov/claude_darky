@@ -1,7 +1,7 @@
 /* Dárky: appka funguje i bez signálu. Vždy se zkusí síť (kvůli novým verzím), při výpadku, chybě serveru
    nebo pomalém připojení se vezme uložená kopie. */
 const PREFIX = 'darky-shell-', CACHE = PREFIX + 'v1', SLOW_MS = 5000;
-const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const SHELL = ['./', 'manifest.webmanifest', 'fonts/ysabeau-latin.woff2', 'fonts/ysabeau-latin-ext.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

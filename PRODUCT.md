@@ -28,7 +28,7 @@ Dvě rovnocenné věci:
 
 ## Capabilities and Constraints
 
-- Web je jeden soubor `public/index.html` bez knihoven a funguje offline. Běží na Cloudflare Workers. Volitelné online funkce: stažení kurzů ECB z frankfurter.dev (posílá se jen žádost o kurzy) a synchronizace mezi zařízeními přes vlastní server (`worker.js`, databáze D1). Na server jdou data jen zašifrovaná (AES-GCM, klíč z hesla uživatele); heslo se nikam neposílá ani neukládá a klíče nejdou do záloh. Bez sítě vše funguje dál a synchronizuje se později.
+- Web je jeden soubor `public/index.html` (písmo zvlášť v `public/fonts/`) bez knihoven a funguje offline. Běží na Cloudflare Workers. Volitelné online funkce: stažení kurzů ECB z frankfurter.dev (posílá se jen žádost o kurzy) a synchronizace mezi zařízeními přes vlastní server (`worker.js`, databáze D1). Na server jdou data jen zašifrovaná (AES-GCM, klíč z hesla uživatele); heslo se nikam neposílá ani neukládá a klíče nejdou do záloh. Bez sítě vše funguje dál a synchronizuje se později.
 - Celé rozhraní česky.
 - Dnešní data uložená v prohlížeči (`localStorage`, klíč `darky-v1`) a starší soubory se zálohou se musí načíst beze ztráty.
 - Dárky: název, osoba, událost (obojí volitelné), stav, cena, cizí měna s kurzem staženým nebo zadaným ručně, odkaz, poznámka.
