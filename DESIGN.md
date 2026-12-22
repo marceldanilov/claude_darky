@@ -3,18 +3,18 @@ name: Dárky
 description: Osobní evidence dárků v duchu českého funkcionalistického katalogu
 colors:
   paper: "#ffffff"
-  soft: "#f1f3f8"
+  soft: "#f5f1f2"
   ink: "#121212"
-  muted: "#52555e"
-  hair: "#c4c7d0"
-  rule: "#e4e6ec"
-  field: "#767a86"
-  cobalt: "#1d3fb0"
-  cobalt-line: "#6a82d4"
-  action-dark: "#3a5bd9"
-  sun: "#ffc414"
-  fire: "#c93612"
-  fire-ink: "#b82f0d"
+  muted: "#5c5256"
+  hair: "#cdc4c7"
+  rule: "#ebe4e6"
+  field: "#827579"
+  wine: "#6e1e3a"
+  wine-line: "#a8677d"
+  action-dark: "#a8385c"
+  sun: "#f3d9a4"
+  fire: "#c2440c"
+  fire-ink: "#a83a08"
 typography:
   numeral:
     fontFamily: "Bahnschrift, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
@@ -51,7 +51,7 @@ spacing:
   lg: "26px"
 components:
   button-primary:
-    backgroundColor: "{colors.cobalt}"
+    backgroundColor: "{colors.wine}"
     textColor: "{colors.paper}"
     rounded: "{rounded.pill}"
     padding: "8px 22px"
@@ -73,13 +73,13 @@ components:
 
 Informace jsou uspořádané jako v dobře navrženém katalogu: velká čísla, šipky a kruhy jako značky, černé linky pod nadpisy sekcí a plné barevné plochy, které vždy něco znamenají. Klid má přednost: na obrazovce je jedna plná akce, ostatní jsou textové, a málo používané věci jsou sbalené pod srozumitelným názvem.
 
-- Kobaltový navigační pruh, bílá pracovní plocha.
+- Vínový navigační pruh, bílá pracovní plocha.
 - Jeden velký údaj na obrazovku: počet dní do události.
 - Řádky místo karet.
 
 ## Colors
 
-- **Kobalt** (`cobalt`): navigace, hlavní akce, stav Koupeno. V tmavém motivu mají tlačítka a vybraný stav světlejší `action-dark`, aby nesplývaly s pozadím.
+- **Vínová** (`wine`): navigace, hlavní akce, stav Koupeno. V tmavém motivu mají tlačítka a vybraný stav světlejší `action-dark`, aby nesplývaly s pozadím.
 - **Slunce** (`sun`): pouze aktivní položka navigace, tlačítka v hlášce a výběr textu.
 - **Rumělka** (`fire`, `fire-ink`): to, co hoří: odpočet do 30 dní, stav K nákupu, chyby a mazání.
 - **Neutrály:** `paper`, `soft`, `ink`, `muted`, `hair`, `field`.
@@ -111,16 +111,16 @@ Kruh (odpočet, ikonová tlačítka), kapsle (tlačítka, hledání), mírně za
 ## Components
 
 - **Nový nápad:** plné tlačítko na stránce Nápady, klávesa I odkudkoli; otevře stejný dialog jako úprava, Enter uloží.
-- **Hledání:** průsvitná kapsle na kobaltu pod názvem appky.
+- **Hledání:** průsvitná kapsle na vínové pod názvem appky.
 - **Nápad z fotky:** obrysové tlačítko „Z fotky“ vedle „Nový nápad“; dialog ve dvou krocích: „Zkopírovat a otevřít claude.ai“, pak „Vložit ze schránky“ (nebo pole). Plné je vždy jen jedno tlačítko. Rozdělaný krok přežije 30 minut i obnovení stránky. Po načtení se otevře dialog nápadu předvyplněný k potvrzení.
 - **Synchronizace:** na stránce Záloha a kurzy formulář s tokenem GitHubu a heslem k šifrování a sbalený návod; po propojení tlačítko „Synchronizovat teď“, tiché „Odpojit toto zařízení“ a čas poslední synchronizace. Chyby (neplatný token, špatné heslo, offline) jsou česky pod tím.
 - **Dárky po lidech:** nahoře lidé, kterým zbývá koupit, pak ti, kterým zbývá předat; hotoví jsou sbalení v „Hotovo“. Záhlaví shrne „Zbývá koupit 2, předat 1.“
 - **Telefon:** „+“ je jediné hlavní tlačítko (plná tlačítka v záhlaví se skryjí) a při rolování dolů uhne. Pruh událostí je jen na Dárkách; prošlé s nepředanými jsou hned za nejbližší.
-- **Aplikace:** appka má manifest a service worker, takže jde nainstalovat na plochu a otevře se i bez signálu (vždy se zkusí síť, při výpadku uložená kopie). Ikona: kobaltový čtverec, rumělkový kruh a bílé „D“ (`icons/`). Na Androidu je v nabídce Sdílet: sdílený odkaz otevře nový nápad s vyplněným názvem a odkazem. Na stránce Záloha a kurzy je blok Aplikace s tlačítkem Nainstalovat, když ho prohlížeč nabídne, jinak s krátkým návodem.
+- **Aplikace:** appka má manifest a service worker, takže jde nainstalovat na plochu a otevře se i bez signálu (vždy se zkusí síť, při výpadku uložená kopie). Ikona: vínový čtverec, rumělkový kruh a bílé „D“ (`icons/`). Na Androidu je v nabídce Sdílet: sdílený odkaz otevře nový nápad s vyplněným názvem a odkazem. Na stránce Záloha a kurzy je blok Aplikace s tlačítkem Nainstalovat, když ho prohlížeč nabídne, jinak s krátkým návodem.
 - **Kurzy měn:** obrysové tlačítko „Stáhnout aktuální kurzy“ a zaškrtávací pole pro automatické stažení jednou denně; pod nimi datum posledních kurzů. Ruční úprava kurzu zůstává.
 - **Zvýraznění řádku:** na širokém okně s myší se řádek pod kurzorem jemně podbarví.
 - **Proběhlá událost:** v záhlaví je vedle plné akce „Přidat dárek“ obrysové „Hotovo, smazat událost“. Smazání události je vždy stejné (i na stránce Lidé a události): smaže se s dárky, potvrzení vypíše nepředané, jde vrátit. U budoucí události je vedle „Přidat dárek“ tichý „Nový nápad“.
-- **Odpočet:** kruh 148 px (na mobilu 84 px); rumělkový do 30 dní, inkoustový u vzdálenějších, kobaltový, když je vše koupené, šedý po termínu.
+- **Odpočet:** kruh 148 px (na mobilu 84 px); rumělkový do 30 dní, inkoustový u vzdálenějších, vínový, když je vše koupené, šedý po termínu.
 - **Značky stavů:** šipka (K nákupu), plný kruh (Koupeno), kruh s fajfkou (Předáno); tvar se liší i bez barvy.
 - **Řádek dárku:** název je tlačítko pro úpravu, vpravo jedna textová akce dalšího stavu. Při změně se značka „otiskne“ a řádek přejede na nové místo.
 - **Dělení události:** má-li dárky pro víc lidí, je sekce za každou osobu (jméno a kolik zbývá koupit a předat), uvnitř nekoupené, koupené a předané. Pro jednoho člověka zůstávají sekce podle stavu.
