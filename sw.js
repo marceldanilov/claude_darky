@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   /* Sdílený text je v parametrech adresy: na server ani do mezipaměti nepatří, stránka si ho přečte sama */
   url.search = '';
-  const net = fetch(url.href, { redirect: req.mode === 'navigate' ? 'manual' : 'follow' });
+  /* no-cache: ověřit u serveru, jinak by prohlížeč po nasazení ještě 10 minut vracel starou verzi */
+  const net = fetch(url.href, { cache: 'no-cache', redirect: req.mode === 'navigate' ? 'manual' : 'follow' });
   /* Kopie se uloží, i když odpověď dorazí až po vypršení čekání */
   e.waitUntil(net.then(res => {
     if (!res.ok) return;
