@@ -33,7 +33,7 @@ Dvě rovnocenné věci:
 - Dnešní data uložená v prohlížeči (`localStorage`, klíč `darky-v1`) a starší soubory se zálohou se musí načíst beze ztráty.
 - Dárky: název, osoba, událost (obojí volitelné), stav, cena, cizí měna s kurzem staženým nebo zadaným ručně, odkaz, poznámka.
 - Lidé a události; událost jde zamknout na jednu osobu (např. narozeniny).
-- Nápady, které ještě nemají konkrétní událost.
+- Nápady, které ještě nemají konkrétní událost; můžou mít osobu (nepovinná).
 - Nápad z fotky: appka připraví zadání pro chat Claude (claude.ai, stačí bezplatný účet), uživatel tam přiloží fotku a odpověď vloží zpět; appka z ní předvyplní nápad k potvrzení. Appka sama fotky neodesílá.
 - Proběhlou událost jde po potvrzení smazat celou i s dárky; lidé a nápady zůstávají a smazání jde vrátit.
 - Hledání, vracení provedených změn, nahrání a stažení zálohy.
