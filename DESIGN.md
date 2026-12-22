@@ -112,8 +112,10 @@ Kruh (odpočet, ikonová tlačítka), kapsle (tlačítka, hledání), mírně za
 
 - **Nový nápad:** plné tlačítko na stránce Nápady, klávesa I odkudkoli; otevře stejný dialog jako úprava, Enter uloží.
 - **Hledání:** průsvitná kapsle na kobaltu pod názvem appky.
-- **Nápad z fotky:** obrysové tlačítko „Z fotky“ vedle „Nový nápad“; dialog ve dvou krocích (zkopírovat zadání a otevřít claude.ai, vložit odpověď); zadání žádá dohledání výrobku na internetu a odkaz na nejlevnější nabídku do Česka, pak se otevře běžný dialog nápadu předvyplněný k potvrzení.
+- **Nápad z fotky:** obrysové tlačítko „Z fotky“ vedle „Nový nápad“; dialog ve dvou krocích: „Zkopírovat a otevřít claude.ai“, pak „Vložit ze schránky“ (nebo pole). Plné je vždy jen jedno tlačítko. Rozdělaný krok přežije 30 minut i obnovení stránky. Po načtení se otevře dialog nápadu předvyplněný k potvrzení.
 - **Synchronizace:** na stránce Záloha a kurzy formulář s tokenem GitHubu a heslem k šifrování a sbalený návod; po propojení tlačítko „Synchronizovat teď“, tiché „Odpojit toto zařízení“ a čas poslední synchronizace. Chyby (neplatný token, špatné heslo, offline) jsou česky pod tím.
+- **Dárky po lidech:** nahoře lidé, kterým zbývá koupit, pak ti, kterým zbývá předat; hotoví jsou sbalení v „Hotovo“. Záhlaví shrne „Zbývá koupit 2, předat 1.“
+- **Telefon:** „+“ je jediné hlavní tlačítko (plná tlačítka v záhlaví se skryjí) a při rolování dolů uhne. Pruh událostí je jen na Dárkách; prošlé s nepředanými jsou hned za nejbližší.
 - **Aplikace:** appka má manifest a service worker, takže jde nainstalovat na plochu a otevře se i bez signálu (vždy se zkusí síť, při výpadku uložená kopie). Ikona: kobaltový čtverec, rumělkový kruh a bílé „D“ (`icons/`). Na Androidu je v nabídce Sdílet: sdílený odkaz otevře nový nápad s vyplněným názvem a odkazem. Na stránce Záloha a kurzy je blok Aplikace s tlačítkem Nainstalovat, když ho prohlížeč nabídne, jinak s krátkým návodem.
 - **Kurzy měn:** obrysové tlačítko „Stáhnout aktuální kurzy“ a zaškrtávací pole pro automatické stažení jednou denně; pod nimi datum posledních kurzů. Ruční úprava kurzu zůstává.
 - **Zvýraznění řádku:** na širokém okně s myší se řádek pod kurzorem jemně podbarví.

@@ -237,7 +237,7 @@ dialog::backdrop { background: var(--scrim); }
 .steps > li { display: grid; gap: 10px; }
 .steps > li::marker { font-weight: 700; }
 .steps textarea { width: 100%; margin-top: 8px; font-size: var(--t-small); }
-a.btn { text-decoration: none; }
+a.btn { text-decoration: none; color: var(--ink); }
 .dlg-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .dlg-foot .end { display: flex; gap: 10px; margin-left: auto; }
 
@@ -310,10 +310,16 @@ a.btn { text-decoration: none; }
   .fab[hidden] { display: none; }
   .fab .ic { width: 26px; height: 26px; }
   .fab:active { background: var(--ink); }
+  /* Při rolování dolů uhne, ať nezakrývá akce v řádcích */
+  .fab.away:not(:focus-visible) { opacity: 0; translate: 0 16px; pointer-events: none; }
+  .fab { transition: opacity .18s ease-out, translate .18s ease-out; }
+  .fab-twin { display: none !important; }
+  body.subpage .events { display: none; }
+  .events .nav-item { padding-block: 6px; }
   /* Dialogy se vysouvají zdola, potvrzovací tlačítka jsou u palce */
   dialog { width: 100%; max-width: none; margin: auto 0 0; max-height: calc(100dvh - 12px); border: 0; border-radius: 18px 18px 0 0; }
   .dlg { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-  .dlg-foot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 1; margin-inline: -16px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+  dialog .dlg-foot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 1; margin-inline: -16px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
   .steps textarea { font-size: var(--t-body); }
   .stages label { flex-direction: column; gap: 2px; border-radius: 18px; padding-block: 8px; font-size: var(--t-small); }
   .content { padding: 0 16px calc(160px + env(safe-area-inset-bottom)); }
@@ -394,7 +400,7 @@ a.btn { text-decoration: none; }
           <h1 class="title" id="ideasTitle" tabindex="-1">Nápady</h1>
           <p class="lead">Nápady bez osoby a události. Až se některý hodí, zařaď ho jako dárek.</p>
           <div class="hero-acts">
-            <button type="button" class="btn blue" id="addIdea" data-fk="add-idea" title="Zkratka: I"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nový nápad</button>
+            <button type="button" class="btn blue fab-twin" id="addIdea" data-fk="add-idea" title="Zkratka: I"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nový nápad</button>
             <button type="button" class="btn" id="photoIdea" data-fk="photo-idea">Z fotky</button>
           </div>
         </div>
@@ -433,7 +439,7 @@ a.btn { text-decoration: none; }
           <div class="sect-head"><h2>Záloha</h2></div>
           <p class="lead" id="backupNote"></p>
           <p class="hint" id="storeNote">Data jsou uložená jen v tomto prohlížeči.</p>
-          <div class="dlg-foot">
+          <div class="hero-acts">
             <button type="button" class="btn blue" id="export">Stáhnout zálohu</button>
             <button type="button" class="btn" id="import">Nahrát zálohu ze souboru</button>
           </div>
@@ -610,18 +616,18 @@ a.btn { text-decoration: none; }
     <ol class="steps">
       <li><p>Zkopíruj zadání a otevři chat Claude. Stačí bezplatný účet.</p>
         <div class="hero-acts">
-          <button type="button" class="btn blue" id="pCopy">Zkopírovat zadání</button>
-          <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Otevřít claude.ai</a>
+          <a class="btn blue" id="pCopy" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Zkopírovat a otevřít claude.ai</a>
         </div>
         <p class="hint" id="pCopied" aria-live="polite"></p>
         <details class="more"><summary>Zobrazit zadání</summary><textarea id="pPrompt" rows="8" readonly></textarea></details>
       </li>
       <li><p>Do chatu vlož zadání a přilož fotku. Claude výrobek dohledá na internetu a najde nejlevnější nabídku. Odpověď zkopíruj sem.</p>
-        <div class="field"><label for="pAnswer">Odpověď z chatu</label><textarea id="pAnswer" rows="5" aria-describedby="pErr" placeholder='{"nazev": …}'></textarea><p class="hint warn" id="pErr" aria-live="polite"></p></div>
+        <div class="hero-acts"><button type="button" class="btn" id="pPaste">Vložit ze schránky</button></div>
+        <div class="field"><label for="pAnswer">Odpověď z chatu</label><textarea id="pAnswer" rows="5" aria-describedby="pErr" placeholder="Sem vlož celou odpověď z chatu"></textarea><p class="hint warn" id="pErr" aria-live="polite"></p></div>
       </li>
     </ol>
     <p class="hint">Fotka jde jen do chatu Claude, appka ji nevidí ani neodesílá.</p>
-    <div class="dlg-foot"><div class="end"><button type="button" class="btn" id="pCancel">Zrušit</button><button type="button" class="btn blue" id="pLoad">Načíst do nápadu</button></div></div>
+    <div class="dlg-foot"><div class="end"><button type="button" class="btn" id="pCancel">Zrušit</button><button type="button" class="btn" id="pLoad">Načíst do nápadu</button></div></div>
   </div>
 </dialog>
 
@@ -937,7 +943,9 @@ function eventItem(e) {
 function renderNav() {
   const box = $('navEvents');
   const scroll = box.scrollLeft;
-  const kids = [...activeEvents(), ...openPast()].map(eventItem);
+  /* Prošlé s nepředanými hned za nejbližší událostí, ať nezapadnou na konci */
+  const active = activeEvents();
+  const kids = [...active.slice(0, 1), ...openPast(), ...active.slice(1)].map(eventItem);
   const loose = looseGifts().length;
   if (loose) {
     const b = el('button', { type: 'button', class: 'nav-item', dataset: { fk: 'ev-none' }, on: { click: () => selectEvent(NONE) } },
@@ -973,7 +981,7 @@ function renderNav() {
     foot('data', 'data', 'Záloha a kurzy', 0, stale ? ['Je čas ', 'zálohovat'] : null, 'Záloha'));
   /* Na telefonu tlačítko pro přidání na dosah palce: dárek u událostí, nápad na stránce Nápady */
   const fab = $('fab'), onIdeas = ui.page === 'ideas';
-  fab.hidden = !(onIdeas || !ui.page);
+  fab.hidden = !(onIdeas || (!ui.page && (!!ui.q || ui.fe === NONE || !!eventById(ui.fe))));
   fab.setAttribute('aria-label', onIdeas ? 'Nový nápad' : 'Přidat dárek');
   fab.title = onIdeas ? 'Nový nápad' : 'Přidat dárek';
 }
@@ -1021,19 +1029,29 @@ function sections(list, withEvent, openDone) {
     return d;
   });
 }
-/* Událost s dárky pro víc lidí se dělí po lidech; stav dárku ukazuje značka a tlačítko v řádku */
+/* Událost s dárky pro víc lidí se dělí po lidech: nejdřív komu chybí koupit, pak komu předat.
+   Kdo má všechno předané, je sbalený dole v „Hotovo“. */
 function personSections(list) {
-  const ids = [...new Set(list.map(g => g.personId))].sort((a, b) => person(a).name.localeCompare(person(b).name, 'cs'));
   const rank = g => STATUSES.findIndex(s => s.id === g.status);
-  return ids.map(id => {
+  const groups = [...new Set(list.map(g => g.personId))].map(id => {
     const items = list.filter(g => g.personId === id).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'cs'));
-    const buy = items.filter(g => !isBought(g)).length, give = items.filter(g => g.status === 'koupeno').length;
-    const sum = [buy ? 'koupit ' + buy : '', give ? 'předat ' + give : ''].filter(Boolean).join(', ') || 'vše předáno';
-    return el('section', { class: 'sect' }, el('div', { class: 'sect-head' }, el('h2', { textContent: person(id).name }), el('span', { class: 'n', textContent: sum })),
-      el('ul', { class: 'rows' }, items.map(g => giftRow(g, false, true))));
-  });
+    return { name: person(id).name, items, buy: items.filter(g => !isBought(g)).length, give: items.filter(g => g.status === 'koupeno').length };
+  }).sort((a, b) => !a.buy - !b.buy || a.name.localeCompare(b.name, 'cs'));
+  const open = groups.filter(p => p.buy || p.give), done = groups.filter(p => !p.buy && !p.give);
+  const out = open.map(p => el('section', { class: 'sect' },
+    el('div', { class: 'sect-head' }, el('h2', { textContent: p.name }), el('span', { class: 'n', textContent: [p.buy ? 'koupit ' + p.buy : '', p.give ? 'předat ' + p.give : ''].filter(Boolean).join(', ') })),
+    el('ul', { class: 'rows' }, p.items.map(g => giftRow(g, false, true)))));
+  if (done.length) {
+    const items = done.sort((a, b) => a.name.localeCompare(b.name, 'cs')).flatMap(p => p.items);
+    const d = el('details', { class: 'sect past-sect' },
+      el('summary', { dataset: { fk: 'done' }, on: { click: () => { doneOpen = !d.open; } } }, el('h2', { textContent: 'Hotovo' }), el('span', { class: 'n', textContent: done.map(p => p.name).join(', ') })),
+      el('ul', { class: 'rows' }, items.map(g => giftRow(g, false))));
+    d.open = doneOpen || !open.length || items.some(g => g.id === freshId);
+    out.push(d);
+  }
+  return out;
 }
-const addGiftBtn = (label = 'Přidat dárek', cls = 'btn blue') => el('button', { type: 'button', class: cls, dataset: { fk: 'add-gift' }, title: 'Zkratka: N', on: { click: () => openGift(null) } }, icon('plus'), label);
+const addGiftBtn = (label = 'Přidat dárek', cls = 'btn blue') => el('button', { type: 'button', class: cls + (cls === 'btn blue' ? ' fab-twin' : ''), dataset: { fk: 'add-gift' }, title: 'Zkratka: N', on: { click: () => openGift(null) } }, icon('plus'), label);
 function renderGifts() {
   const box = $('viewGifts');
   const q = fold(ui.q.trim());
@@ -1055,7 +1073,7 @@ function renderGifts() {
       el('h1', { class: 'title', tabIndex: -1, textContent: state.ideas.length ? 'Přidej událost' : 'Začni nápadem' }),
       el('p', { class: 'lead', textContent: (state.ideas.length ? 'Uložené nápady: ' + state.ideas.length + '. ' : 'Stačí název, zbytek doplníš později. ')
         + 'Jakmile přidáš událost s datem, třeba Vánoce, uvidíš tady, kolik dní zbývá a co ještě koupit.' }),
-      el('div', { class: 'dlg-foot' },
+      el('div', { class: 'hero-acts' },
         state.ideas.length ? null : el('button', { type: 'button', class: 'btn blue', dataset: { fk: 'add-idea' }, title: 'Zkratka: I', on: { click: () => openIdea(null) } }, icon('plus'), 'Nový nápad'),
         el('button', { type: 'button', class: state.ideas.length ? 'btn blue' : 'btn', textContent: 'Přidat událost', on: { click: () => { goPage('manage'); $('neName').focus(); } } }),
         state.ideas.length ? el('button', { type: 'button', class: 'btn', textContent: 'Zobrazit nápady', on: { click: () => goPage('ideas') } }) : null,
@@ -1073,8 +1091,9 @@ function renderGifts() {
   }
   /* Úvodní věta jen tehdy, když to neříkají samy sekce pod ní */
   const late = [toBuy ? 'koupit ' + toBuy : '', toGive ? 'předat ' + toGive : ''].filter(Boolean).join(', ');
+  const byPerson = new Set(list.map(g => g.personId)).size > 1;
   const buyText = !list.length ? 'Zatím žádný dárek.' : past ? (late ? 'Po termínu zbývá: ' + late + '.' : gifts(list.length) + ', všechno předané.')
-    : toBuy ? '' : toGive ? 'Všechno je koupené, zbývá předat.' : 'Hotovo, všechno je předané.';
+    : toBuy ? (byPerson ? 'Zbývá ' + late + '.' : '') : toGive ? 'Všechno je koupené, zbývá předat.' : 'Hotovo, všechno je předané.';
   const when = e && e.date ? longDate(e.date) + (past ? '' : daysUntil(e.date) === 0 ? ', to je dnes' : '') : '';
   const head = el('div', { class: 'hero' }, disc,
     el('div', { class: 'hero-text' },
@@ -1085,7 +1104,7 @@ function renderGifts() {
       el('div', { class: 'hero-acts' }, addGiftBtn(),
         past ? el('button', { type: 'button', class: 'btn', textContent: 'Hotovo, smazat událost', dataset: { fk: 'finish' }, on: { click: ev => askFinish(e, ev.currentTarget.closest('.hero'), ev.currentTarget, false) } })
           : el('button', { type: 'button', class: 'btn quiet', textContent: 'Nový nápad', title: 'Zkratka: I', dataset: { fk: 'add-idea' }, on: { click: () => openIdea(null) } }))));
-  const body = list.length ? (new Set(list.map(g => g.personId)).size > 1 ? personSections(list) : sections(list, false, past).filter(Boolean))
+  const body = list.length ? (byPerson ? personSections(list) : sections(list, false, past).filter(Boolean))
     : state.ideas.length ? [el('div', { class: 'empty' }, el('button', { type: 'button', class: 'btn', textContent: 'Vybrat z nápadů (' + state.ideas.length + ')', on: { click: () => goPage('ideas') } }))] : [];
   box.replaceChildren(head, ...body);
 }
@@ -1136,7 +1155,7 @@ function ideaRow(i) {
 }
 function renderIdeas() {
   const list = [...state.ideas].sort((a, b) => b.created - a.created);
-  $('ideaList').replaceChildren(...(list.length ? list.map(ideaRow) : [el('li', { class: 'empty' }, el('p', { textContent: 'Zatím žádné nápady. První zapíšeš tlačítkem Nový nápad, stačí název.' }))]));
+  $('ideaList').replaceChildren(...(list.length ? list.map(ideaRow) : [el('li', { class: 'empty' }, el('p', { textContent: 'Zatím žádné nápady. Na první stačí název.' }))]));
 }
 
 /* ---------- Lidé a události ---------- */
@@ -1506,6 +1525,8 @@ function render() {
   const fk = document.activeElement?.dataset?.fk;
   renderAlerts();
   renderNav();
+  document.body.classList.toggle('subpage', !!ui.page);
+  $('fab').classList.remove('away');
   $('viewGifts').hidden = !!ui.page;
   $('viewIdeas').hidden = ui.page !== 'ideas';
   $('viewManage').hidden = ui.page !== 'manage';
@@ -1952,25 +1973,66 @@ function parsePhotoAnswer(raw) {
   const link = withScheme(str(o.odkaz));
   return { text, note, link: link && safeUrl(link) ? link : '', price: keepPrice, currency };
 }
-function openPhoto() {
+/* Rozdělaný krok přežije obnovení stránky (telefon appku při přepnutí do chatu občas zavře) */
+const PHOTO_KEY = 'darky-foto', PHOTO_KEEP = 30 * 60e3;
+const keepPhoto = () => writeJson(PHOTO_KEY, { answer: $('pAnswer').value, at: Date.now() });
+/* Hlavní tlačítko je vždy jen jedno: nejdřív zkopírovat, po vložení odpovědi načíst */
+function photoStep(sent) {
+  const filled = !!$('pAnswer').value.trim();
+  $('pCopy').classList.toggle('blue', !filled && !sent);
+  $('pLoad').classList.toggle('blue', filled);
+}
+function openPhoto(answer = '') {
   $('pPrompt').value = PHOTO_PROMPT;
-  $('pAnswer').value = '';
+  $('pAnswer').value = answer;
   $('pErr').textContent = $('pCopied').textContent = '';
   $('pAnswer').removeAttribute('aria-invalid');
+  $('pPaste').hidden = !navigator.clipboard?.readText;
+  photoStep();
   $('photoDlg').showModal();
   $('pCopy').focus();
 }
-$('photoIdea').addEventListener('click', openPhoto);
+function restorePhoto() {
+  const d = readJson(PHOTO_KEY);
+  if (!d || document.querySelector('dialog[open]')) return;
+  if (Date.now() - d.at > PHOTO_KEEP) { try { localStorage.removeItem(PHOTO_KEY); } catch (e) { /* nic */ } return; }
+  openPhoto(typeof d.answer === 'string' ? d.answer : '');
+}
+$('photoDlg').addEventListener('close', () => { try { localStorage.removeItem(PHOTO_KEY); } catch (e) { /* nic */ } });
+$('pAnswer').addEventListener('input', () => { keepPhoto(); photoStep(); });
+$('photoIdea').addEventListener('click', () => openPhoto());
+let lastY = 0;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (Math.abs(y - lastY) < 8) return;
+  $('fab').classList.toggle('away', y > lastY && y > 80 && y + window.innerHeight < document.documentElement.scrollHeight - 8);
+  lastY = y;
+}, { passive: true });
 $('fab').addEventListener('click', () => { if (ui.page === 'ideas') openIdea(null); else openGift(null); });
-$('pCopy').addEventListener('click', async () => {
+/* Odkaz otevře chat sám; zadání se kopíruje hned při klepnutí, dřív než appka ztratí fokus */
+$('pCopy').addEventListener('click', () => {
+  const box = el('textarea', { value: PHOTO_PROMPT, readOnly: true, class: 'sr-only' });
+  $('photoDlg').append(box);
+  box.select();
   let ok = false;
-  try { await navigator.clipboard.writeText(PHOTO_PROMPT); ok = true; } catch (e) {
-    const box = $('pPrompt');
-    box.closest('details').open = true;
-    box.select();
-    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  box.remove();
+  const done = good => { $('pCopied').textContent = good ? 'Zadání je zkopírované. Vlož ho do chatu a přilož fotku.' : 'Zkopírovat nešlo. Označ zadání níže a zkopíruj ho ručně.'; };
+  if (ok) done(true); else Promise.resolve(navigator.clipboard?.writeText(PHOTO_PROMPT)).then(() => done(!!navigator.clipboard), () => done(false));
+  keepPhoto();
+  photoStep(true);
+});
+$('pPaste').addEventListener('click', async () => {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch (e) {
+    $('pErr').textContent = 'Ke schránce není přístup. Vlož odpověď do pole ručně.';
+    $('pAnswer').focus();
+    return;
   }
-  $('pCopied').textContent = ok ? 'Zadání je zkopírované. Vlož ho do chatu a přilož fotku.' : 'Zkopírovat nešlo. Označ zadání níže a zkopíruj ho ručně.';
+  $('pAnswer').value = text;
+  keepPhoto();
+  photoStep();
+  $('pLoad').click();
 });
 $('pLoad').addEventListener('click', () => {
   const res = parsePhotoAnswer($('pAnswer').value);
@@ -2249,7 +2311,7 @@ normalizeUi();
 $('q').value = ui.q;
 render();
 renderInstall();
-if (!takeShare()) restoreDraft();
+if (!takeShare()) { restoreDraft(); restorePhoto(); }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* bez offline režimu appka funguje dál */ });
 if (meta.autoRates && !(meta.ratesAt && Date.now() - meta.ratesAt < 864e5)) fetchRates(false);
 if (sync) runSync(false);
