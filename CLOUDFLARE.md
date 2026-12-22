@@ -1,7 +1,7 @@
 # Dárky na Cloudflare
 
 - `public/` je web, `worker.js` server synchronizace, `wrangler.jsonc` nastavení.
-- Soubory v kořeni (`darky.html`, `index.html`, `sw.js`…) jsou stará verze na GitHub Pages. Do dokončení přesunu se nemění.
+- `index.html`, `darky.html` a `sw.js` v kořeni jsou jen přesměrování ze staré adresy na GitHub Pages. Kdo má v prohlížeči stará data, může si je tam stáhnout jako zálohu.
 
 ## 1. Účet a nasazení
 
@@ -31,8 +31,7 @@ Každý další push do `main` web nasadí znovu.
 
 ## 4. Úklid, až vše funguje
 
-1. Stará adresa se změní na přesměrování a soubory v kořeni se odstraní. Upraví se i `PRODUCT.md` a `DESIGN.md`.
-2. Na GitHubu smazat Gist „Dárky – šifrovaná synchronizace“ a token „Darky“.
+Na GitHubu smazat Gist „Dárky – šifrovaná synchronizace“ a token „Darky“.
 
 ## Když se něco pokazí
 

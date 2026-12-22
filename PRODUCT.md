@@ -28,7 +28,7 @@ Dvě rovnocenné věci:
 
 ## Capabilities and Constraints
 
-- Jeden soubor `darky.html`, funguje offline: žádný server ani knihovny. Volitelné online funkce: stažení kurzů ECB z frankfurter.dev (posílá se jen žádost o kurzy) a synchronizace mezi zařízeními přes soukromý Gist na GitHubu. Do Gistu jdou data jen zašifrovaná heslem uživatele (AES-GCM); token a heslo zůstávají v prohlížeči a do záloh nejdou. Bez sítě vše funguje dál a synchronizuje se později.
+- Web je jeden soubor `public/index.html` bez knihoven a funguje offline. Běží na Cloudflare Workers. Volitelné online funkce: stažení kurzů ECB z frankfurter.dev (posílá se jen žádost o kurzy) a synchronizace mezi zařízeními přes vlastní server (`worker.js`, databáze D1). Na server jdou data jen zašifrovaná (AES-GCM, klíč z hesla uživatele); heslo se nikam neposílá ani neukládá a klíče nejdou do záloh. Bez sítě vše funguje dál a synchronizuje se později.
 - Celé rozhraní česky.
 - Dnešní data uložená v prohlížeči (`localStorage`, klíč `darky-v1`) a starší soubory se zálohou se musí načíst beze ztráty.
 - Dárky: název, osoba, událost (obojí volitelné), stav, cena, cizí měna s kurzem staženým nebo zadaným ručně, odkaz, poznámka.
@@ -41,7 +41,7 @@ Dvě rovnocenné věci:
 
 ## Evidence on Hand
 
-- Stávající appka `darky.html` (funkce a chování, ne vzor vzhledu).
+- Stávající appka `public/index.html` (funkce a chování, ne vzor vzhledu).
 - Osobní soubory `darky-zaloha-*.json` v projektu jsou soukromé a neotevírají se; k ukázkám a testům se používají vymyšlená data.
 
 ## Product Principles
