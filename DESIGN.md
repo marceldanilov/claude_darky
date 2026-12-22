@@ -15,6 +15,11 @@ colors:
   sun: "#f3d9a4"
   fire: "#c2440c"
   fire-ink: "#a83a08"
+  canvas: "#6e1e3a"
+  rail: "#54152c"
+  tag-alt: "#fbefd8"
+  on-sun: "#2a0c16"
+  tag-ink: "#23101a"
 typography:
   numeral:
     fontFamily: "Bahnschrift, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
@@ -43,6 +48,8 @@ rounded:
   input: "6px"
   panel: "10px"
   dialog: "18px"
+  tag: "14px"
+  sheet: "20px"
   pill: "999px"
 spacing:
   xs: "4px"
@@ -119,6 +126,8 @@ Kruh (odpočet, ikonová tlačítka), kapsle (tlačítka, hledání), mírně za
 - **Každý rok:** událost se zaškrtnutím „Každý rok“ se po termínu sama posune, když je vše předané; jinak má v záhlaví „Posunout na rok …“.
 - **Historie:** předané dárky z posunutých a smazaných proběhlých událostí zůstávají u osoby („Dostali dřív“ v Lidé a události, řádek „Dřív: …“ u jmen a v dialogu dárku).
 - **Prošlá událost:** kruh má inkoustový obrys, ne šedou výplň. „Zrušit předání“ je drobný tlumený odkaz.
+- **Visačky:** obsah leží na vínovém podkladu (`canvas`), pruh je tmavší. Dárky a nápady jsou papírové visačky (seříznuté rohy, dírka, střídavě bílá a krémová), stránky nastavení jsou archy. Hlavní akce na vínové je krémová.
+- **Oslava:** proužek „x z y koupeno“, razítko PŘEDÁNO, konfety po posunu stavu vpřed (větší, když je u události vše koupené). Omezený pohyb animace vypíná.
 - **Aplikace:** appka má manifest a service worker, takže jde nainstalovat na plochu a otevře se i bez signálu (vždy se zkusí síť, při výpadku uložená kopie). Ikona: vínový čtverec, rumělkový kruh a bílé „D“ (`icons/`). Na Androidu je v nabídce Sdílet: sdílený odkaz otevře nový nápad s vyplněným názvem a odkazem. Na stránce Záloha a kurzy je blok Aplikace jen s tlačítkem Nainstalovat, a jen když ho prohlížeč nabídne.
 - **Bez vysvětlivek:** appka nepíše návody ani popisy funkcí. Text zůstává jen pro stav, chybu a potvrzení mazání.
 - **Kurzy měn:** obrysové tlačítko „Stáhnout aktuální kurzy“ a zaškrtávací pole pro automatické stažení jednou denně; pod nimi datum posledních kurzů. Ruční úprava kurzu zůstává.

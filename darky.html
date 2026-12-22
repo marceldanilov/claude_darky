@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dárky</title>
-<meta name="theme-color" content="#6e1e3a">
+<meta name="theme-color" content="#54152c">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -22,7 +22,9 @@
   --muted: light-dark(#5c5256, #b6abae);
   --hair: light-dark(#cdc4c7, #403539);
   --rule: light-dark(#ebe4e6, #2d2528);
-  --wine: light-dark(#6e1e3a, #4d1429);
+  --wine: light-dark(#54152c, #2b0a16);
+  --canvas: light-dark(#6e1e3a, #1c0a11);
+  --on-action: #fff;
   --action: light-dark(#6e1e3a, #a8385c);
   --wine-line: light-dark(#a8677d, #87485d);
   --accent-ink: light-dark(#6e1e3a, #f0a8bd);
@@ -72,7 +74,7 @@ textarea { resize: vertical; }
 .btn.solid:hover { background: var(--action); border-color: var(--action); color: #fff; }
 .btn.quiet { border-color: transparent; color: var(--accent-ink); }
 .btn.quiet:hover { background: var(--soft); color: var(--accent-ink); }
-.btn.blue { font-weight: 700; background: var(--action); border-color: var(--action); color: #fff; }
+.btn.blue { font-weight: 700; background: var(--action); border-color: var(--action); color: var(--on-action); }
 .btn.blue:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .btn.danger { border-color: var(--fire-ink); color: var(--fire-ink); }
 .btn.danger:hover { background: var(--fire); border-color: var(--fire); color: #fff; }
@@ -260,12 +262,12 @@ a.btn { text-decoration: none; color: var(--ink); }
 @media (hover: hover) and (min-width: 761px) {
   .row:hover { --hover: color-mix(in srgb, var(--soft) 65%, var(--paper)); background: var(--hover); box-shadow: -12px 0 0 var(--hover), 12px 0 0 var(--hover); }
 }
-@media (min-width: 761px) and (max-width: 1179px) {
-  #eventRows .edit-row .field { flex-basis: 7rem; }
-  #eventRows .edit-row .field.grow { flex-basis: 9rem; }
-  #eventRows .edit-row .count { flex: 0 0 auto; }
+@media (min-width: 761px) and (max-width: 1279px) {
+  #eventRows .edit-row { display: grid; grid-template-columns: minmax(0, 1fr) 10rem minmax(0, 9rem); align-items: end; }
+  #eventRows .edit-row > .round { justify-self: end; }
+  #eventRows .edit-row > .confirm { grid-column: 1 / -1; }
 }
-@media (min-width: 1180px) {
+@media (min-width: 1280px) {
   .col-head, #eventRows .edit-row { display: grid; grid-template-columns: minmax(9rem, 28rem) 9.75rem 9rem 7rem 4.5rem 44px; gap: 10px; align-items: center; }
   .col-head.people, #peopleRows .edit-row { display: grid; align-items: center; gap: 10px; grid-template-columns: minmax(0, 28rem) 4.5rem 44px; }
   .col-head { color: var(--muted); font-size: var(--t-small); padding: 10px 0 6px; border-bottom: 3px solid var(--ink); }
@@ -364,6 +366,56 @@ a.btn { text-decoration: none; color: var(--ink); }
 }
 @media (pointer: coarse) { .name { min-height: 44px; } }
 @media (forced-colors: active) { .nav-item[aria-current], .stages label:has(:checked) { border: 3px solid Highlight; } .disc { border: 3px solid CanvasText; } }
+/* ---------- Visačky ---------- */
+/* Obsah leží na vínovém podkladu; co se čte, je na papírové visačce nebo archu */
+body { background: var(--canvas); }
+html { scrollbar-color: #a8677d var(--canvas); }
+.content { --paper: var(--canvas); --soft: rgb(255 255 255 / .12); --ink: #fff; --muted: #ecd2da; --hair: rgb(255 255 255 / .3); --rule: rgb(255 255 255 / .2);
+  --action: var(--sun); --on-action: #2a0c16; --accent-ink: var(--sun); --fire-ink: #ffc2a3; --field: #dcb3c0; color: var(--ink); }
+.content .rows > .row.gift, .content .rows > .row.idea-row, #viewManage .sect, #viewData .block, .content .alerts p, .content .confirm {
+  --paper: light-dark(#ffffff, #2d2025); --soft: light-dark(#f5f1f2, #3a2b31); --ink: light-dark(#23101a, #f6eff1); --muted: light-dark(#5c4a52, #c4b3b9);
+  --hair: light-dark(#cdc4c7, #55434a); --rule: light-dark(#ebe4e6, #44343a); --action: light-dark(#6e1e3a, #b0446a); --on-action: #fff;
+  --accent-ink: light-dark(#6e1e3a, #f5b4c6); --fire-ink: light-dark(#a83a08, #ffa57d); --field: light-dark(#827579, #a0929a);
+  background: var(--paper); color: var(--ink); }
+#viewManage .sect, #viewData .block { border-radius: 20px; padding: 20px clamp(14px, 2.4vw, 28px) 24px; }
+#viewManage .sect { margin-top: 28px; }
+#viewData .block { margin-top: 24px; }
+
+/* Visačka: seříznuté rohy a dírka na provázek */
+.content .rows > .row.gift, .content .rows > .row.idea-row { position: relative; margin-top: 12px; padding: 12px 16px 12px 44px; border: 0; border-radius: 0 14px 14px 0;
+  clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); box-shadow: none; }
+.content .rows > .row:nth-child(even) { --paper: light-dark(#fbefd8, #38282c); --soft: light-dark(#f4e2bf, #47343a); }
+.content .rows > .row.gift::before, .content .rows > .row.idea-row::before { content: ""; position: absolute; left: 14px; top: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--canvas); box-shadow: 0 0 0 3px var(--sun); }
+.stamp { margin-top: 2px; padding: 1px 10px; border: 2.5px solid var(--fire-ink); border-radius: 6px; color: var(--fire-ink); font: 700 var(--t-small)/1.4 var(--font-head); letter-spacing: .06em; rotate: -5deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .content .rows > .row.gift, .content .rows > .row.idea-row { transition: translate .18s cubic-bezier(.2, 1.6, .4, 1); }
+  .row.fresh .stamp { animation: razitko .4s cubic-bezier(.2, 1.4, .4, 1) .15s backwards; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .content .rows > .row.gift:hover, .content .rows > .row.idea-row:hover { translate: 6px 0; } }
+.gift .stamp + .meta { margin-top: 4px; }
+@keyframes razitko { from { opacity: 0; scale: 2.4; rotate: -18deg; } }
+
+/* Proužek: kolik už je koupeno */
+.progress { display: grid; gap: 6px; width: min(100%, 26rem); margin-top: 6px; }
+.progress .bar { display: flex; gap: 4px; height: 16px; }
+.progress .bar i { flex: 1; min-width: 0; border-radius: 99px; background: rgb(255 255 255 / .22); }
+.progress .bar i.on { background: var(--sun); }
+.progress p { font: 700 var(--t-head)/1.2 var(--font-head); }
+
+.disc { box-shadow: 0 0 0 5px var(--sun); rotate: -6deg; margin-left: 5px; }
+.disc b { line-height: .95; }
+.disc.done { background: var(--sun); color: #2a0c16; }
+.disc.later { background: #fff; color: #2a0c16; }
+.disc.gone { background: transparent; box-shadow: none; }
+.fab { background: var(--sun); color: #2a0c16; }
+.confetti { position: fixed; z-index: 70; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; }
+@media (max-width: 760px) {
+  .content .rows > .row.gift, .content .rows > .row.idea-row { padding: 8px 10px 8px 40px; }
+  .content .rows > .row::before { left: 12px; }
+  .disc { box-shadow: 0 0 0 4px var(--sun); }
+  .disc.gone { box-shadow: none; }
+}
+@media (forced-colors: active) { .content .rows > .row { border: 1px solid CanvasText; clip-path: none; } }
 </style>
 </head>
 <body>
@@ -995,10 +1047,11 @@ function giftMeta(g, p, s, e, withEvent, grouped) {
 }
 function giftRow(g, withEvent, grouped) {
   const url = safeUrl(g.link), s = statusOf(g.status), p = person(g.personId), e = eventById(g.eventId);
-  const row = el('li', { class: 'row gift' + (g.id === freshId ? ' fresh' : ''), dataset: { id: g.id } },
+  const row = el('li', { class: 'row gift st-' + g.status + (g.id === freshId ? ' fresh' : ''), dataset: { id: g.id } },
     mark(g.status),
     el('div', { class: 'what' },
       el('button', { type: 'button', class: 'name', textContent: g.name, dataset: { fk: 'g-' + g.id }, on: { click: () => openGift(g) } }),
+      g.status === 'predano' ? el('span', { class: 'stamp', textContent: 'PŘEDÁNO', aria: { hidden: 'true' } }) : null,
       giftMeta(g, p, s, e, withEvent, grouped)),
     priceCell(g),
     url ? el('a', { class: 'round', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Otevřít odkaz', aria: { label: 'Otevřít odkaz: ' + g.name } }, icon('link')) : null,
@@ -1044,6 +1097,13 @@ function personSections(list) {
   }
   return out;
 }
+/* Dílek za každý dárek; u dlouhých seznamů nanejvýš 20 dílků */
+function progress(done, all, toGive) {
+  const n = Math.min(all, 20), on = Math.floor(done / all * n);
+  return el('div', { class: 'progress' },
+    el('div', { class: 'bar', aria: { hidden: 'true' } }, ...Array.from({ length: n }, (_, i) => el('i', { class: i < on ? 'on' : '' }))),
+    el('p', { textContent: done + ' ' + (done >= 2 && done <= 4 ? 'ze' : 'z') + ' ' + all + ' koupeno' + (toGive ? ', předat ' + toGive : '') }));
+}
 const addGiftBtn = (label = 'Přidat dárek', cls = 'btn blue') => el('button', { type: 'button', class: cls + (cls === 'btn blue' ? ' fab-twin' : ''), dataset: { fk: 'add-gift' }, title: 'Zkratka: N', on: { click: () => openGift(null) } }, icon('plus'), label);
 function renderGifts() {
   const box = $('viewGifts');
@@ -1083,7 +1143,7 @@ function renderGifts() {
   const late = [toBuy ? 'koupit ' + toBuy : '', toGive ? 'předat ' + toGive : ''].filter(Boolean).join(', ');
   const byPerson = new Set(list.map(g => g.personId)).size > 1;
   const buyText = !list.length ? 'Zatím žádný dárek.' : past ? (late ? 'Po termínu zbývá: ' + late + '.' : gifts(list.length) + ', všechno předané.')
-    : toBuy ? (byPerson ? 'Zbývá ' + late + '.' : '') : toGive ? 'Všechno je koupené, zbývá předat.' : 'Hotovo, všechno je předané.';
+    : toBuy ? '' : toGive ? 'Všechno je koupené, zbývá předat.' : 'Hotovo, všechno je předané.';
   const when = e && e.date ? longDate(e.date) + (past ? '' : daysUntil(e.date) === 0 ? ', to je dnes' : '') : '';
   const head = el('div', { class: 'hero' }, disc,
     el('div', { class: 'hero-text' },
@@ -1092,6 +1152,7 @@ function renderGifts() {
       who ? el('p', {}, 'Jen pro osobu: ', el('b', { textContent: who.name })) : null,
       who && pastLine(who.id) ? el('p', { class: 'hint', textContent: pastLine(who.id) }) : null,
       buyText ? el('p', { class: 'lead', textContent: buyText }) : null,
+      list.length && !past ? progress(list.length - toBuy, list.length, toGive) : null,
       el('div', { class: 'hero-acts' }, addGiftBtn(),
         past && e.yearly ? el('button', { type: 'button', class: 'btn', textContent: 'Posunout na rok ' + nextDate(e.date).slice(0, 4), dataset: { fk: 'roll' }, on: { click: () => rollNow(e) } }) : null,
         past ? el('button', { type: 'button', class: e.yearly ? 'btn quiet' : 'btn', textContent: 'Hotovo, smazat událost', dataset: { fk: 'finish' }, on: { click: ev => askFinish(e, ev.currentTarget.closest('.hero'), ev.currentTarget, false) } })
@@ -1673,6 +1734,19 @@ function rateToStore(prev, next) {
 }
 /* Po kliknutí se pod kurzor posune další řádek, proto se rychlý druhý klik ignoruje */
 let lastMoveAt = -1000;
+/* Oslava po koupení nebo předání; když je koupené všechno u události, pořádná */
+function confetti(x, y, count) {
+  if (reduceMotion()) return;
+  const colors = ['#e8461e', '#f3d9a4', '#7fc4a8', '#ffffff', '#f08aa8'];
+  for (let i = 0; i < count; i++) {
+    const c = el('span', { class: 'confetti', aria: { hidden: 'true' } });
+    c.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + colors[i % colors.length];
+    document.body.append(c);
+    const dx = (Math.random() - .5) * (count > 60 ? 620 : 300), up = -60 - Math.random() * 180, turn = 360 + Math.random() * 540;
+    c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .7}px,${up}px) rotate(${turn / 2}deg)`, opacity: 1, offset: .35 },
+      { transform: `translate(${dx}px,${up + 380}px) rotate(${turn}deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.5,1)' }).onfinish = () => c.remove();
+  }
+}
 function stageClick(id, status) {
   if (performance.now() - lastMoveAt < 450) return;
   lastMoveAt = performance.now();
@@ -1685,7 +1759,13 @@ function moveGift(id, status) {
   const li = document.querySelector(`#viewGifts li.gift[data-id="${CSS.escape(id)}"]`);
   const near = li && (li.nextElementSibling || li.previousElementSibling);
   const prev = { status: g.status, currency: g.currency, price: g.price, rateUsed: g.rateUsed };
+  const forward = STATUSES.findIndex(x => x.id === status) > STATUSES.findIndex(x => x.id === prev.status);
+  const spot = li?.querySelector('.act')?.getBoundingClientRect();
   g.status = status;
+  if (forward && spot) {
+    const all = prev.status === 'napad' && g.eventId && giftsOf(g.eventId).every(isBought);
+    confetti(spot.left + spot.width / 2, spot.top + spot.height / 2, all ? 110 : 32);
+  }
   g.rateUsed = rateToStore(prev, g);
   save();
   freshId = id;
