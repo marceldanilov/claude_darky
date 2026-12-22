@@ -219,6 +219,7 @@ main:focus { outline: none; }
 .block select { max-width: 18rem; }
 .block > .more { justify-self: stretch; }
 .more > summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--accent-ink); }
+.more a { color: var(--accent-ink); }
 details.more[open] { display: block; }
 .dlg .more > .field { margin-top: 10px; }
 
@@ -239,7 +240,7 @@ dialog::backdrop { background: var(--scrim); }
 .stages label:has(:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .stages .mark { width: 20px; height: 20px; color: inherit; }
 .steps { margin: 0; padding-left: 1.4em; display: grid; gap: 18px; }
-.steps > li { display: grid; gap: 10px; }
+.steps > li > * + * { margin-top: 10px; }
 .steps > li::marker { font-weight: 700; }
 .steps textarea { width: 100%; margin-top: 8px; font-size: var(--t-small); }
 a.btn { text-decoration: none; color: var(--ink); }
@@ -299,7 +300,7 @@ a.btn { text-decoration: none; color: var(--ink); }
   .events { display: flex; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 12px 8px; gap: 8px; align-items: stretch; }
   .events > * { flex: none; }
   .events .nav-name { -webkit-line-clamp: 2; }
-  .events .nav-item { align-content: center; width: auto; max-width: 15rem; min-width: 9.5rem; margin: 0; border: 2px solid var(--wine-line); }
+  .events .nav-item { align-content: center; width: auto; max-width: 11rem; min-width: 0; padding-inline: 10px; margin: 0; border: 2px solid var(--wine-line); }
   .events .nav-item[aria-current] { border-color: var(--sun); }
   .events .nav-add { margin: 0; border: 2px dashed var(--wine-line); border-radius: 10px; }
   .events .past { display: flex; gap: 8px; }
@@ -316,8 +317,9 @@ a.btn { text-decoration: none; color: var(--ink); }
   .side-foot .stale .nav-sub { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .side-foot .stale .nav-name::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 5px; vertical-align: 2px; border-radius: 50%; background: var(--sun); }
   .side-foot .stale[aria-current] .nav-name::after { background: currentColor; }
-  .fab { position: fixed; z-index: 11; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 3px solid var(--paper); border-radius: 50%; background: var(--action); color: #fff; box-shadow: 0 6px 16px -6px var(--shadow); }
+  .fab { position: fixed; z-index: 11; left: calc(50% - 30px); bottom: calc(76px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 3px solid var(--paper); border-radius: 50%; background: var(--action); color: #fff; box-shadow: 0 6px 16px -6px var(--shadow); }
   .fab[hidden] { display: none; }
+  @media (max-width: 360px) { .fab { left: calc(50% - 26px); width: 52px; height: 52px; } }
   .fab .ic { width: 26px; height: 26px; }
   .fab:active { background: var(--ink); }
   /* Při rolování dolů uhne, ať nezakrývá akce v řádcích */
@@ -351,7 +353,7 @@ a.btn { text-decoration: none; color: var(--ink); }
   .gift .meta { margin-top: -8px; }
   .edit-row .field.grow { flex-basis: 100%; }
   .name { min-height: 44px; }
-  .mark { align-self: start; margin-top: 10px; }
+  .row > .mark { align-self: start; margin-top: 10px; }
   .price { align-self: center; text-align: left; }
   .price small { display: inline; margin-left: 8px; white-space: nowrap; }
   .act { width: auto; max-width: 11rem; justify-self: end; padding-right: 0; }
@@ -381,11 +383,10 @@ html { scrollbar-color: #a8677d var(--canvas); }
 #viewManage .sect { margin-top: 28px; }
 #viewData .block { margin-top: 24px; }
 
-/* Visačka: seříznuté rohy a dírka na provázek */
-.content .rows > .row.gift, .content .rows > .row.idea-row { position: relative; margin-top: 12px; padding: 12px 16px 12px 44px; border: 0; border-radius: 0 14px 14px 0;
+/* Visačka: seříznuté rohy */
+.content .rows > .row.gift, .content .rows > .row.idea-row { position: relative; margin-top: 12px; padding: 12px 16px 12px 30px; border: 0; border-radius: 0 14px 14px 0;
   clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); box-shadow: none; }
 .content .rows > .row:nth-child(even) { --paper: light-dark(#fbefd8, #38282c); --soft: light-dark(#f4e2bf, #47343a); }
-.content .rows > .row.gift::before, .content .rows > .row.idea-row::before { content: ""; position: absolute; left: 14px; top: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--canvas); box-shadow: 0 0 0 3px var(--sun); }
 .stamp { margin-top: 2px; padding: 1px 10px; border: 2.5px solid var(--fire-ink); border-radius: 6px; color: var(--fire-ink); font: 700 var(--t-small)/1.4 var(--font-head); letter-spacing: .06em; rotate: -5deg; }
 @media (prefers-reduced-motion: no-preference) {
   .content .rows > .row.gift, .content .rows > .row.idea-row { transition: translate .18s cubic-bezier(.2, 1.6, .4, 1); }
@@ -410,8 +411,7 @@ html { scrollbar-color: #a8677d var(--canvas); }
 .fab { background: var(--sun); color: #2a0c16; }
 .confetti { position: fixed; z-index: 70; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; }
 @media (max-width: 760px) {
-  .content .rows > .row.gift, .content .rows > .row.idea-row { padding: 8px 10px 8px 40px; }
-  .content .rows > .row::before { left: 12px; }
+  .content .rows > .row.gift, .content .rows > .row.idea-row { padding: 8px 10px 8px 26px; }
   .disc { box-shadow: 0 0 0 4px var(--sun); }
   .disc.gone { box-shadow: none; }
 }
@@ -511,6 +511,9 @@ html { scrollbar-color: #a8677d var(--canvas); }
             <label class="field"><span>Heslo k šifrování</span><input id="syncPass" type="password" autocomplete="new-password" aria-describedby="syncErr"></label>
             <button type="submit" class="btn blue" id="syncConnect">Propojit</button>
           </form>
+          <details class="more" id="syncHelp"><summary>Jak získat token</summary>
+            <p class="hint"><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Darky" target="_blank" rel="noopener noreferrer">Vytvořit token na GitHubu</a>, zaškrtnuté jen „gist“. Heslo má aspoň 8 znaků a zapomenuté nejde obnovit.</p>
+          </details>
           <div class="hero-acts" id="syncOn" hidden>
             <button type="button" class="btn" id="syncNow">Synchronizovat teď</button>
             <button type="button" class="btn quiet" id="syncOff">Odpojit toto zařízení</button>
@@ -987,9 +990,10 @@ function eventItem(e) {
 function renderNav() {
   const box = $('navEvents');
   const scroll = box.scrollLeft;
-  /* Prošlé s nepředanými hned za nejbližší událostí, ať nezapadnou na konci */
+  /* Za nejbližší událostí to, co ještě zbývá koupit; prošlé s nepředanými nezapadnou na konec */
   const active = activeEvents();
-  const kids = [...active.slice(0, 1), ...openPast(), ...active.slice(1)].map(eventItem);
+  const buy = e => giftsOf(e.id).some(g => !isBought(g)), rest = active.slice(1), open = openPast();
+  const kids = [...active.slice(0, 1), ...open.filter(buy), ...rest.filter(buy), ...open.filter(e => !buy(e)), ...rest.filter(e => !buy(e))].map(eventItem);
   const loose = looseGifts().length;
   if (loose) {
     const b = el('button', { type: 'button', class: 'nav-item', dataset: { fk: 'ev-none' }, on: { click: () => selectEvent(NONE) } },
@@ -1100,9 +1104,11 @@ function personSections(list) {
 /* Dílek za každý dárek; u dlouhých seznamů nanejvýš 20 dílků */
 function progress(done, all, toGive) {
   const n = Math.min(all, 20), on = Math.floor(done / all * n);
+  /* „ze tří, čtyř, šesti, sedmi…“, jinak „z“ – řídí se celkovým počtem */
+  const ze = [2, 3, 4, 6, 7, 13, 14, 16, 17].includes(all) || (all >= 30 && all < 50) || (all >= 60 && all < 80) || (all >= 100 && all < 200);
   return el('div', { class: 'progress' },
     el('div', { class: 'bar', aria: { hidden: 'true' } }, ...Array.from({ length: n }, (_, i) => el('i', { class: i < on ? 'on' : '' }))),
-    el('p', { textContent: done + ' ' + (done >= 2 && done <= 4 ? 'ze' : 'z') + ' ' + all + ' koupeno' + (toGive ? ', předat ' + toGive : '') }));
+    el('p', { textContent: done + (ze ? ' ze ' : ' z ') + all + ' koupeno' + (toGive ? ', předat ' + toGive : '') }));
 }
 const addGiftBtn = (label = 'Přidat dárek', cls = 'btn blue') => el('button', { type: 'button', class: cls + (cls === 'btn blue' ? ' fab-twin' : ''), dataset: { fk: 'add-gift' }, title: 'Zkratka: N', on: { click: () => openGift(null) } }, icon('plus'), label);
 function renderGifts() {
@@ -1143,7 +1149,7 @@ function renderGifts() {
   const late = [toBuy ? 'koupit ' + toBuy : '', toGive ? 'předat ' + toGive : ''].filter(Boolean).join(', ');
   const byPerson = new Set(list.map(g => g.personId)).size > 1;
   const buyText = !list.length ? 'Zatím žádný dárek.' : past ? (late ? 'Po termínu zbývá: ' + late + '.' : gifts(list.length) + ', všechno předané.')
-    : toBuy ? '' : toGive ? 'Všechno je koupené, zbývá předat.' : 'Hotovo, všechno je předané.';
+    : toBuy ? '' : toGive ? '' : 'Hotovo, všechno je předané.';
   const when = e && e.date ? longDate(e.date) + (past ? '' : daysUntil(e.date) === 0 ? ', to je dnes' : '') : '';
   const head = el('div', { class: 'hero' }, disc,
     el('div', { class: 'hero-text' },
@@ -1597,7 +1603,7 @@ async function runSync(manual) {
 }
 function renderSync() {
   const on = !!sync;
-  $('syncForm').hidden = on;
+  $('syncForm').hidden = $('syncHelp').hidden = on;
   $('syncOn').hidden = !on;
   $('syncNow').disabled = syncState.busy;
   const at = syncState.at ? new Date(syncState.at) : null;
