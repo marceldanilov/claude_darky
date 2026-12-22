@@ -237,6 +237,12 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
 .steps > li > * + * { margin-top: 10px; }
 .steps > li::marker { font-weight: 600; }
 .steps textarea { font-size: var(--t-small); }
+.price-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 0; }
+.price-line .check { align-items: flex-start; padding: 8px 0; min-width: 0; }
+.price-line .check input { margin-top: 3px; }
+.price-line .check > span { min-width: 0; overflow-wrap: anywhere; }
+.price-line small { display: block; font-size: var(--t-small); color: var(--muted); }
+.price-line .round { margin-right: -11px; }
 .dlg-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 28px; }
 .dlg-foot .end { display: flex; gap: 28px; margin-left: auto; }
 
@@ -433,6 +439,7 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
           <div class="hero-acts">
             <button type="button" class="btn blue fab-twin" id="addIdea" data-fk="add-idea" title="Zkratka: I">Nový nápad</button>
             <button type="button" class="btn" id="photoIdea" data-fk="photo-idea">Z fotky</button>
+            <button type="button" class="btn" id="checkPrices" data-fk="check-prices">Zkontrolovat ceny</button>
           </div>
         </div>
         <div id="ideaList"></div>
@@ -638,6 +645,18 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
     </ol>
     <div class="dlg-foot"><div class="end"><button type="button" class="btn" id="pCancel">Zrušit</button><button type="button" class="btn" id="pLoad">Načíst do nápadu</button></div></div>
   </div>
+</dialog>
+
+<dialog id="priceDlg" aria-labelledby="priceTitle">
+  <form id="priceForm" class="dlg" novalidate>
+    <div class="dlg-head">
+      <h2 id="priceTitle">Nové ceny</h2>
+      <button type="button" class="round" id="cClose" aria-label="Zavřít"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <ul class="rows" id="priceRows"></ul>
+    <p class="hint" id="priceRest"></p>
+    <div class="dlg-foot"><div class="end"><button type="button" class="btn" id="cCancel">Zrušit</button><button type="submit" class="btn blue" id="cSave">Uložit vybrané</button></div></div>
+  </form>
 </dialog>
 
 <dialog id="importDlg" aria-labelledby="importTitle">
@@ -1273,6 +1292,7 @@ function ideaRow(i, withPerson) {
 function renderIdeas() {
   const list = [...state.ideas].sort((a, b) => b.created - a.created), free = list.filter(i => !i.personId);
   const rows = items => el('ul', { class: 'rows' }, items.map(i => ideaRow(i)));
+  $('checkPrices').hidden = !list.length;
   $('ideaList').replaceChildren(...(list.length ? [free.length ? rows(free) : null, ...peopleSorted().map(p => {
     const own = list.filter(i => i.personId === p.id);
     return own.length ? el('section', { class: 'sect' }, el('div', { class: 'sect-head' }, el('h2', { textContent: p.name })), rows(own)) : null;
@@ -2137,17 +2157,87 @@ function parsePhotoAnswer(raw) {
   const link = withScheme(str(o.odkaz));
   return { text, note, link: link && safeUrl(link) ? link : '', price: keepPrice, currency };
 }
+/* ---------- Kontrola cen nápadů: ceny vyhledá chat Claude, appka převezme odpověď ---------- */
+const plainPrice = i => (i.price == null ? 'bez ceny' : i.currency === CZK ? kc(i.price) : fmtCur(i.price, i.currency));
+/* Do zadání jde jen název, cena a odkaz; jména lidí a poznámky zůstávají v appce */
+function pricePrompt(ids) {
+  const lines = ids.map((id, n) => {
+    const i = state.ideas.find(x => x.id === id);
+    return i && (n + 1) + '. ' + i.text.replace(/\s+/g, ' ') + (i.price != null ? ' | dosud ' + i.price + ' ' + i.currency : '') + (i.link ? ' | ' + i.link : '');
+  }).filter(Boolean);
+  return `Zkontroluj na internetu aktuální ceny těchto výrobků:
+${lines.join('\n')}
+
+Ke každému najdi nejlevnější nabídku nového kusu skladem v obchodě, který doručuje do Česka. Porovnej víc obchodů, klidně přes srovnávače jako Heureka.cz nebo Zbozi.cz, ale odkaz dej přímo na stránku výrobku v obchodě. Když je u výrobku odkaz, hledej přesně ten výrobek a variantu. Cenu ber ze stránky, kterou jsi opravdu otevřel.
+Odpověz pouze tímto JSON bez dalšího textu, jeden záznam pro každé číslo:
+[{"cislo": 1, "cena": číslo v Kč nebo null, "obchod": "název obchodu", "odkaz": "adresa nabídky, nebo null"}]
+Nic si nedomýšlej. Když výrobek nenajdeš, je popsaný moc obecně nebo si nejsi jistý, že jde o stejný kus, dej cenu a odkaz null.`;
+}
+function parsePriceAnswer(raw, ids) {
+  const t = String(raw).replace(/```(?:json)?/gi, ''), a = t.search(/\[\s*\{/), b = t.lastIndexOf(']');
+  if (a < 0 || b <= a) return null;
+  let list;
+  try { list = JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; }
+  const found = new Map();
+  for (const o of list) {
+    const id = o && ids[Number(o.cislo) - 1];
+    if (!id) continue;
+    const price = typeof o.cena === 'number' ? (o.cena > 0 && isFinite(o.cena) ? o.cena : null) : typeof o.cena === 'string' ? parseAmount(o.cena.replace(/\s/g, '')) || null : null;
+    const link = typeof o.odkaz === 'string' ? withScheme(o.odkaz.trim()) : '';
+    found.set(id, { price, link: link && safeUrl(link) ? link : '', shop: typeof o.obchod === 'string' ? o.obchod.trim().slice(0, 60) : '' });
+  }
+  return found.size ? found : null;
+}
+let priceChanges = [];
+function openPrices(found, ids) {
+  const ideas = ids.map(id => state.ideas.find(i => i.id === id)).filter(Boolean);
+  const missing = ideas.filter(i => found.get(i.id)?.price == null);
+  priceChanges = ideas.filter(i => !missing.includes(i)).map(i => ({ i, ...found.get(i.id) }))
+    .filter(c => c.i.currency !== CZK || c.i.price !== c.price || (!c.i.link && c.link));
+  const same = ideas.length - missing.length - priceChanges.length;
+  const rest = names => [same ? 'Beze změny: ' + same : '', missing.length ? 'Nenalezeno: ' + (names ? missing.map(i => i.text).join(', ') : missing.length) : ''].filter(Boolean).join('. ');
+  if (!priceChanges.length) { toast('Žádná nová cena. ' + rest(false)); return; }
+  $('priceRows').replaceChildren(...priceChanges.map(c => {
+    c.box = el('input', { type: 'checkbox', checked: true });
+    return el('li', { class: 'price-line' },
+      el('label', { class: 'check' }, c.box, el('span', {}, c.i.text, el('small', { textContent: plainPrice(c.i) + ' → ' + kc(c.price) + (c.shop ? ' · ' + c.shop : '') }))),
+      c.link ? el('a', { class: 'round', href: safeUrl(c.link), target: '_blank', rel: 'noopener noreferrer', title: 'Otevřít nabídku', aria: { label: 'Otevřít nabídku: ' + c.i.text } }, icon('link')) : null);
+  }));
+  $('priceRest').textContent = rest(true);
+  $('cSave').disabled = false;
+  $('priceDlg').showModal();
+  $('cSave').focus();
+}
+$('priceRows').addEventListener('change', () => { $('cSave').disabled = !priceChanges.some(c => c.box.checked); });
+$('priceForm').addEventListener('submit', e => {
+  e.preventDefault();
+  /* Nápad mohl mezitím zmizet synchronizací z jiného zařízení */
+  const list = priceChanges.filter(c => c.box.checked).map(c => ({ ...c, i: state.ideas.find(x => x.id === c.i.id) })).filter(c => c.i);
+  $('priceDlg').close();
+  if (!list.length) return;
+  const before = list.map(c => ({ id: c.i.id, price: c.i.price, currency: c.i.currency, link: c.i.link }));
+  undoable('Uložené ceny: ' + list.length, () => { list.forEach(c => { c.i.price = c.price; c.i.currency = CZK; if (c.link) c.i.link = c.link; }); },
+    () => { before.forEach(({ id, ...old }) => { const i = state.ideas.find(x => x.id === id); if (i) Object.assign(i, old); }); }, 'check-prices');
+  pageTitle()?.focus({ preventScroll: true });
+});
+['cClose', 'cCancel'].forEach(id => $(id).addEventListener('click', () => $('priceDlg').close()));
+
 /* Rozdělaný krok přežije obnovení stránky (telefon appku při přepnutí do chatu občas zavře) */
 const PHOTO_KEY = 'darky-foto', PHOTO_KEEP = 30 * 60e3;
-const keepPhoto = () => writeJson(PHOTO_KEY, { answer: $('pAnswer').value, at: Date.now() });
+/* Stejný dialog slouží fotce i cenám; u cen drží pořadí nápadů, podle kterého se čísla v odpovědi přiřadí zpět */
+let priceIds = null;
+const keepPhoto = () => writeJson(PHOTO_KEY, { answer: $('pAnswer').value, at: Date.now(), ids: priceIds });
 /* Hlavní tlačítko je vždy jen jedno: nejdřív zkopírovat, po vložení odpovědi načíst */
 function photoStep(sent) {
   const filled = !!$('pAnswer').value.trim();
   $('pCopy').classList.toggle('blue', !filled && !sent);
   $('pLoad').classList.toggle('blue', filled);
 }
-function openPhoto(answer = '') {
-  $('pPrompt').value = PHOTO_PROMPT;
+function openPhoto(answer = '', ids = null) {
+  priceIds = ids;
+  $('photoTitle').textContent = ids ? 'Zkontrolovat ceny' : 'Nápad z fotky';
+  $('pLoad').textContent = ids ? 'Zobrazit ceny' : 'Načíst do nápadu';
+  $('pPrompt').value = ids ? pricePrompt(ids) : PHOTO_PROMPT;
   $('pAnswer').value = answer;
   $('pErr').textContent = $('pCopied').textContent = '';
   $('pAnswer').removeAttribute('aria-invalid');
@@ -2160,22 +2250,23 @@ function restorePhoto() {
   const d = readJson(PHOTO_KEY);
   if (!d || document.querySelector('dialog[open]')) return;
   if (Date.now() - d.at > PHOTO_KEEP) { try { localStorage.removeItem(PHOTO_KEY); } catch (e) { /* nic */ } return; }
-  openPhoto(typeof d.answer === 'string' ? d.answer : '');
+  openPhoto(typeof d.answer === 'string' ? d.answer : '', Array.isArray(d.ids) ? d.ids : null);
 }
 $('photoDlg').addEventListener('close', () => { try { localStorage.removeItem(PHOTO_KEY); } catch (e) { /* nic */ } });
 $('pAnswer').addEventListener('input', () => { keepPhoto(); photoStep(); });
 $('photoIdea').addEventListener('click', () => openPhoto());
+$('checkPrices').addEventListener('click', () => openPhoto('', [...state.ideas].sort((a, b) => b.created - a.created).map(i => i.id)));
 $('fab').addEventListener('click', () => { if (ui.page === 'ideas') openIdea(null); else openGift(null); });
 /* Odkaz otevře chat sám; zadání se kopíruje hned při klepnutí, dřív než appka ztratí fokus */
 $('pCopy').addEventListener('click', () => {
-  const box = el('textarea', { value: PHOTO_PROMPT, readOnly: true, class: 'sr-only' });
+  const box = el('textarea', { value: $('pPrompt').value, readOnly: true, class: 'sr-only' });
   $('photoDlg').append(box);
   box.select();
   let ok = false;
   try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
   box.remove();
-  const done = good => { $('pCopied').textContent = good ? 'Zkopírováno. Vlož do chatu s fotkou.' : 'Zkopírovat nešlo. Označ zadání níže a zkopíruj ho ručně.'; };
-  if (ok) done(true); else Promise.resolve(navigator.clipboard?.writeText(PHOTO_PROMPT)).then(() => done(!!navigator.clipboard), () => done(false));
+  const done = good => { $('pCopied').textContent = good ? (priceIds ? 'Zkopírováno. Vlož do chatu.' : 'Zkopírováno. Vlož do chatu s fotkou.') : 'Zkopírovat nešlo. Označ zadání níže a zkopíruj ho ručně.'; };
+  if (ok) done(true); else Promise.resolve(navigator.clipboard?.writeText($('pPrompt').value)).then(() => done(!!navigator.clipboard), () => done(false));
   keepPhoto();
   photoStep(true);
 });
@@ -2192,15 +2283,15 @@ $('pPaste').addEventListener('click', async () => {
   $('pLoad').click();
 });
 $('pLoad').addEventListener('click', () => {
-  const res = parsePhotoAnswer($('pAnswer').value);
+  const ids = priceIds, res = ids ? parsePriceAnswer($('pAnswer').value, ids) : parsePhotoAnswer($('pAnswer').value);
   if (!res) {
-    $('pErr').textContent = $('pAnswer').value.trim() ? 'V odpovědi chybí název nápadu. Zkopíruj z chatu celou odpověď a vlož ji sem znovu.' : 'Vlož sem odpověď z chatu.';
+    $('pErr').textContent = $('pAnswer').value.trim() ? 'V odpovědi ' + (ids ? 'chybí ceny' : 'chybí název nápadu') + '. Zkopíruj z chatu celou odpověď a vlož ji sem znovu.' : 'Vlož sem odpověď z chatu.';
     $('pAnswer').setAttribute('aria-invalid', 'true');
     $('pAnswer').focus();
     return;
   }
   $('photoDlg').close();
-  openIdea(null, res);
+  if (ids) openPrices(res, ids); else openIdea(null, res);
 });
 $('pClose').addEventListener('click', () => $('photoDlg').close());
 $('pCancel').addEventListener('click', () => $('photoDlg').close());

@@ -35,6 +35,7 @@ Dvě rovnocenné věci:
 - Lidé a události; událost jde zamknout na jednu osobu (např. narozeniny).
 - Nápady, které ještě nemají konkrétní událost; můžou mít osobu (nepovinná).
 - Nápad z fotky: appka připraví zadání pro chat Claude (claude.ai, stačí bezplatný účet), uživatel tam přiloží fotku a odpověď vloží zpět; appka z ní předvyplní nápad k potvrzení. Appka sama fotky neodesílá.
+- Kontrola cen nápadů stejnou cestou přes chat Claude: do zadání jdou jen názvy, dosavadní ceny a odkazy, ne jména lidí ani poznámky. Nové ceny uživatel potvrzuje.
 - Proběhlou událost jde po potvrzení smazat celou i s dárky; lidé a nápady zůstávají a smazání jde vrátit.
 - Hledání, vracení provedených změn, nahrání a stažení zálohy.
 - Rozpočty a limity u lidí a událostí se ruší: nová verze je nezobrazuje ani nehlídá. Hodnoty v existujících datech se tím nemusí mazat.

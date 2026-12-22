@@ -119,6 +119,7 @@ Okraj talíře: silná linka 4 px, mezera 5 px, tenká 1 px, zaoblení 34 px; na
 - **Dělení události:** má-li dárky pro víc lidí, je sekce za každou osobu (nejdřív komu zbývá koupit), hotoví jsou sbalení v „Hotovo“. Pořadí se určí při otevření události a při odškrtávání se nemění; jen kdo má všechno předané, přejde hned do „Hotovo“. Pro jednoho člověka jsou sekce podle stavu s počtem.
 - **Nápady:** nahoře nápady bez osoby, pod nimi sekce po lidech. Osoba je nepovinná a při zařazení se předvyplní do dárku. Řádek: název, cena, „Zařadit jako dárek“, odkaz, koš; pod 1200 px ve dvou řádcích. Nový nápad i klávesou I.
 - **Nápad z fotky:** dialog ve dvou krocích, plné je vždy jen jedno tlačítko. Rozdělaný krok přežije 30 minut i obnovení stránky.
+- **Zkontrolovat ceny:** stejný dialog, jen se seznamem všech nápadů. Po vložení odpovědi „Nové ceny“: zaškrtávací řádky „900 Kč → 790 Kč · obchod“, pod nimi beze změny a nenalezené. Uloží se jen vybrané a jde to vrátit.
 - **Lidé a události:** na počítači upravitelné řádky, na telefonu řádek s „Upravit“, který se rozbalí. Koš se zeptá vždy, když zmizí nebo se přesune něco dalšího (dárky, historie osoby), a vyjmenuje to.
 - **Proběhlá událost:** „Hotovo, smazat událost“ smaže událost i s dárky; potvrzení vypíše nepředané a smazání jde vrátit.
 - **Hláška:** kobaltová plocha s „Vrátit zpět“; vrátit jde poslední změna stavu, zařazení nebo smazání. Na telefonu je dole nad lištou, v otevřeném dialogu nahoře, ať nezakryje tlačítka.
