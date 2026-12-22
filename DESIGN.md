@@ -99,7 +99,7 @@ Na telefonu 44, 20, 17 a 15 px. Název události se zmenší podle nejdelšího 
 
 Na počítači nahoře události vlevo, stránky a hledání vpravo; při více než čtyřech událostech mají události celou šířku a stránky jsou pod nimi. Pod tím vlevo název události s termínem a akcemi (drží při posouvání), vpravo dárky; od 1100 px stojí jméno osoby ve vlastním sloupci před svými dárky. Mezi osobami 32 px, řádky 48 px.
 
-Na telefonu (do 760 px, na šířku do výšky 480 px) je nahoře hledání a jeden řádek událostí, dole lišta s pěti místy: Dárky, Nápady, Lidé, Záloha a Přidat (dárek, na stránce Nápady nápad; jinde místo zůstane prázdné, ať se lišta neposouvá). Obsah nad lištou mizí do ztracena. Písmo lišty roste se zvětšeným textem jen do 4,7 % šířky displeje, aby se pět názvů vešlo.
+Na telefonu (do 760 px, na šířku do výšky 480 px) je nahoře hledání a jeden řádek událostí, dole lišta s pěti místy: Dárky, Nápady, Lidé, Záloha a Přidat (dárek, na stránce Nápady nápad; jinde místo zůstane prázdné, ať se lišta neposouvá). Obsah nad lištou mizí do ztracena; při otevřené klávesnici lišta ustoupí. Na šířku stojí název události vedle dárků. Písmo lišty roste se zvětšeným textem jen do 4,7 % šířky displeje, aby se pět názvů vešlo.
 
 ## Elevation & Depth
 
@@ -121,7 +121,7 @@ Okraj talíře: silná linka 4 px, mezera 5 px, tenká 1 px, zaoblení 34 px; na
 - **Nápad z fotky:** dialog ve dvou krocích, plné je vždy jen jedno tlačítko. Rozdělaný krok přežije 30 minut i obnovení stránky.
 - **Lidé a události:** na počítači upravitelné řádky, na telefonu řádek s „Upravit“, který se rozbalí. Koš se zeptá vždy, když zmizí nebo se přesune něco dalšího (dárky, historie osoby), a vyjmenuje to.
 - **Proběhlá událost:** „Hotovo, smazat událost“ smaže událost i s dárky; potvrzení vypíše nepředané a smazání jde vrátit.
-- **Hláška:** kobaltová plocha s „Vrátit zpět“; vrátit jde poslední změna stavu, zařazení nebo smazání.
+- **Hláška:** kobaltová plocha s „Vrátit zpět“; vrátit jde poslední změna stavu, zařazení nebo smazání. Na telefonu je dole nad lištou, v otevřeném dialogu nahoře, ať nezakryje tlačítka.
 - **Pohyb:** kroužek se vyplní a řádek, který mění sekci, přejede na nové místo. Omezený pohyb obojí vypíná.
 - **Synchronizace:** na stránce Záloha a kurzy jedno pole Heslo; při zakládání na prvním zařízení se ukáže i „Heslo znovu“. Po propojení tlačítko „Synchronizovat teď“, tiché „Odpojit toto zařízení“ a čas poslední synchronizace. Chyby (krátké nebo špatné heslo, offline) jsou česky pod tím.
 - **Každý rok:** událost se zaškrtnutím „Každý rok“ se po termínu sama posune, když je vše předané; jinak má v záhlaví „Posunout na rok …“.
