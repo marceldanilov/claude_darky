@@ -1,0 +1,5 @@
+/*
+  Content-Security-Policy: connect-src 'self' https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex

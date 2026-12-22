@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Název musí být stejný jako název Workeru v administraci Cloudflare
+  "name": "darky",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Soubory webu; worker.js obslouží jen to, co tu není, tedy /api/
+  "assets": { "directory": "./public" },
+  // Databázi vytvoří Cloudflare při prvním nasazení
+  "d1_databases": [{ "binding": "DB" }]
+}
