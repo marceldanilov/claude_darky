@@ -97,7 +97,7 @@ Na telefonu 44, 20, 17 a 15 px. Název události se zmenší podle nejdelšího 
 
 ## Layout
 
-Na počítači nahoře události vlevo, stránky a hledání vpravo; při více než čtyřech událostech mají události celou šířku a stránky jsou pod nimi. Pod tím vlevo název události s termínem a akcemi (drží při posouvání), vpravo dárky; od 1100 px stojí jméno osoby ve vlastním sloupci před svými dárky. Mezi osobami 32 px, řádky 48 px.
+Na počítači nahoře události vlevo, stránky a hledání vpravo; při více než čtyřech událostech, nebo když se vedle stránek nevejdou, mají události celou šířku a stránky jsou pod nimi. Pod tím vlevo název události s termínem a akcemi (drží při posouvání), vpravo dárky; od 1100 px stojí jméno osoby ve vlastním sloupci před svými dárky a pod ním řádek „Dřív: …“. Mezi osobami 32 px, řádky 48 px.
 
 Na telefonu (do 760 px, na šířku do výšky 480 px) je nahoře hledání a jeden řádek událostí, dole lišta s pěti místy: Dárky, Nápady, Lidé, Záloha a Přidat (dárek, na stránce Nápady nápad; jinde místo zůstane prázdné, ať se lišta neposouvá). Obsah nad lištou mizí do ztracena. Písmo lišty roste se zvětšeným textem jen do 4,7 % šířky displeje, aby se pět názvů vešlo.
 
@@ -107,7 +107,7 @@ Na telefonu (do 760 px, na šířku do výšky 480 px) je nahoře hledání a je
 
 ## Shapes
 
-Okraj talíře: silná linka 4 px, mezera 5 px, tenká 1 px, zaoblení 34 px; na telefonu 3, 3, 1 a 28 px. Leží nad obsahem, který pod ním mizí. Kruh má jediný význam: stav dárku. Pole mají jen spodní linku.
+Okraj talíře: silná linka 4 px, mezera 5 px, tenká 1 px, zaoblení 34 px; na telefonu 3, 3, 1 a 28 px. Leží nad obsahem, který pod ním mizí. Kruh má jediný význam: stav dárku. Pole mají jen spodní linku; vybrané ji má silnou 3 px, ostatní prvky mají rámeček 2 px.
 
 ## Components
 
@@ -128,7 +128,7 @@ Okraj talíře: silná linka 4 px, mezera 5 px, tenká 1 px, zaoblení 34 px; na
 - **Historie:** předané dárky z posunutých a smazaných proběhlých událostí zůstávají u osoby („Dostali dřív“ v Lidé a události, řádek „Dřív: …“ u jmen a v dialogu dárku).
 - **Aplikace:** appka má manifest a service worker, takže jde nainstalovat na plochu a otevře se i bez signálu (vždy se zkusí síť, při výpadku uložená kopie). Ikona: bílý talíř s dvojitou kobaltovou linkou a kobaltovým středem (`public/icons/`). Na Androidu je v nabídce Sdílet: sdílený odkaz otevře nový nápad s vyplněným názvem a odkazem. Na stránce Záloha a kurzy je blok Aplikace jen s tlačítkem Nainstalovat, a jen když ho prohlížeč nabídne.
 - **Bez vysvětlivek:** appka nepíše návody ani popisy funkcí. Text zůstává jen pro stav, chybu a potvrzení mazání.
-- **Dialog s rozepsanými změnami:** zavření i Esc se nejdřív zeptá; dotaz nahradí tlačítka.
+- **Dialog s rozepsanými změnami:** zavření i Esc se nejdřív zeptá; dotaz nahradí tlačítka. Nadpis a křížek zůstávají při posouvání nahoře.
 
 ## Do's and Don'ts
 

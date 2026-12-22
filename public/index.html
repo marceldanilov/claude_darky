@@ -55,10 +55,10 @@ button { cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Prvky formulářů: jen spodní linka */
-input:not([type="radio"]):not([type="file"]):where(:not([type="checkbox"])), select, textarea {
+input:where(:not([type="radio"], [type="file"], [type="checkbox"])), select, textarea {
   width: 100%; min-height: 46px; padding: 9px 0; background-color: transparent; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; caret-color: var(--ink);
 }
-select { appearance: none; padding-right: 22px; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%236a7fc4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.200l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 2px center / 12px; }
+select { appearance: none; padding-right: 22px; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%236a7fc4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.200l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 2px center / 12px border-box; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 input:hover, select:hover, textarea:hover { border-color: var(--ink); }
 input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--alarm); }
@@ -66,6 +66,11 @@ input[readonly] { border-bottom-style: dashed; }
 textarea { resize: vertical; }
 input[type="date"] { height: 46px; }
 input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; }
+/* Vybrané pole má silnou spodní linku; rámeček by protínal popisek. O co linka zesílí, o to se zmenší odsazení. */
+:is(input:not([type="radio"], [type="file"], [type="checkbox"]), select, textarea):focus-visible { outline: 0; border-radius: 0; border-bottom-width: 3px; padding-bottom: 7px; }
+:is(input, select, textarea):focus-visible:not([aria-invalid="true"]) { border-color: var(--ink); }
+/* Fokus na tlačítku kalendáře: prohlížeč ho hlásí jen jako :focus-within pole */
+input[type="date"]:focus-within:not(:focus-visible)::-webkit-calendar-picker-indicator { opacity: 1; outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 4px; }
 /* Tlačítko je tučný text; plné je jen potvrzení v dialogu */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 0; background: transparent; border: 0; border-radius: 4px; color: var(--ink); font-weight: 600; text-decoration: none; text-underline-offset: 4px; }
 .btn:hover { text-decoration: underline; }
@@ -89,11 +94,14 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; }
 .side-head { flex: 0 0 8rem; }
 .events { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 30px; }
 .side-foot { display: flex; gap: 30px; }
-/* Víc událostí dostane celou šířku, stránky a hledání jsou pod nimi */
+.side-end { display: contents; }
+/* Víc událostí, nebo když se nevejdou vedle, dostane celou šířku; stránky a hledání jsou pod nimi */
 @media (min-width: 1100px) {
-  .side.many { flex-wrap: wrap; }
+  .side { flex-wrap: wrap; }
+  .events { flex: 999 1 max-content; }
   .side.many .events { flex-basis: 100%; }
-  .side.many .side-head { margin-left: auto; }
+  .side-end { display: flex; flex: 1 0 auto; align-items: baseline; gap: 34px; }
+  .side-head { margin-left: auto; }
 }
 .nav-item { position: relative; display: flex; align-items: baseline; gap: 6px; min-height: 44px; padding: 9px 0; text-align: left; background: transparent; border: 0; line-height: 1.4; color: var(--muted); }
 .nav-item:hover .nav-name, .nav-add:hover, .past summary:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -136,9 +144,10 @@ main:focus, .title:focus { outline: none; }
 .sect-head, .past-sect summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: var(--t-head); font-weight: 300; }
 .sect-head h2, .past-sect summary h2 { font-size: inherit; font-weight: 300; min-width: 0; }
 @media (min-width: 1100px) {
-  .gifts > section.sect { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: 24px; }
-  .gifts > section.sect > .sect-head { align-self: start; grid-row: 1 / span 2; padding-top: 6px; }
-  .gifts > section.sect > :not(.sect-head) { grid-column: 2; }
+  .gifts > section.sect { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 24px; }
+  .gifts > section.sect > .sect-head { align-self: start; padding-top: 6px; }
+  .gifts > section.sect > .rows { grid-area: 1 / 2 / span 2; }
+  .gifts .past-line { margin-top: 2px; overflow-wrap: anywhere; }
   .gifts > details.sect > ul { margin-left: calc(9.5rem + 11px); }
 }
 .past-sect summary { align-items: center; min-height: 44px; cursor: pointer; }
@@ -206,10 +215,11 @@ main:focus, .title:focus { outline: none; }
 .dlg .more > .field { margin-top: 10px; }
 
 /* Dialogy */
-dialog { width: min(34rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; background: var(--paper); color: var(--ink); border: 3px solid var(--rim); border-radius: 28px; outline: 1px solid var(--rim); outline-offset: -8px; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--field) var(--paper); }
+dialog { width: min(34rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; background: var(--paper); color: var(--ink); border: 3px solid var(--rim); border-radius: 28px; outline: 1px solid var(--rim); outline-offset: -8px; overflow: auto; overscroll-behavior: contain; scroll-padding: 108px 0 84px; scrollbar-color: var(--field) var(--paper); }
 dialog::backdrop { background: rgb(9 18 52 / .55); }
-.dlg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 28px clamp(20px, 4vw, 36px) 30px; }
-.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dlg { --dlg-t: 28px; --dlg-x: clamp(20px, 4vw, 36px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: var(--dlg-t) var(--dlg-x) 30px; }
+/* Nadpis a křížek zůstávají při posouvání nahoře; tenkou linku okraje, kterou zakryjí, kreslí znovu */
+.dlg-head { position: sticky; top: 0; z-index: 1; margin: calc(-1 * var(--dlg-t)) -4px -8px; padding: var(--dlg-t) 4px 8px; background: linear-gradient(var(--rim), var(--rim)) 0 4px / 100% 1px no-repeat var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dlg-head h2 { font-size: 2rem; font-weight: 300; }
 .dlg-head .round { margin-right: -11px; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 18px 24px; }
@@ -330,7 +340,8 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
   .fold .edit-row { padding: 0 0 14px; }
   /* Dialogy se vysouvají zdola, potvrzovací tlačítka jsou u palce */
   dialog { width: 100%; max-width: none; margin: auto 0 0; max-height: calc(100dvh - 12px); outline: 0; }
-  .dlg { gap: 12px; padding: 18px 22px calc(20px + env(safe-area-inset-bottom)); }
+  .dlg { --dlg-t: 18px; --dlg-x: 22px; gap: 12px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .dlg-head { background: var(--paper); }
   .dlg-head h2 { font-size: 1.75rem; }
   dialog .dlg-foot { position: sticky; bottom: 0; z-index: 1; margin: 0 -22px calc(-20px - env(safe-area-inset-bottom)); padding: 8px 22px calc(16px + env(safe-area-inset-bottom)); background: var(--paper); }
   .stages { gap: 0 18px; }
@@ -367,10 +378,12 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
 <div class="app">
   <nav class="side" aria-label="Hlavní navigace">
     <div class="events" id="navEvents"></div>
+    <div class="side-end">
     <div class="side-foot" id="navFoot"></div>
     <div class="side-head">
       <p class="brand">Dárky</p>
       <input id="q" type="search" autocomplete="off" aria-label="Hledat v dárcích a nápadech" placeholder="Hledat" title="Zkratka: /">
+    </div>
     </div>
   </nav>
 
@@ -611,7 +624,7 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
 const PAGES = ['ideas', 'manage', 'data'];
 const KEY = 'darky-v1', META_KEY = 'darky-meta', THEME_KEY = 'darky-theme';
 const STATUSES = [
-  { id: 'napad', name: 'K nákupu', head: 'Koupit', next: 'Mám koupeno' },
+  { id: 'napad', name: 'Koupit', head: 'Koupit', next: 'Mám koupeno' },
   { id: 'koupeno', name: 'Koupeno', head: 'Zbývá předat', next: 'Předat' },
   { id: 'predano', name: 'Předáno', head: 'Předáno', next: '' },
 ];
@@ -2117,7 +2130,7 @@ $('pPaste').addEventListener('click', async () => {
 $('pLoad').addEventListener('click', () => {
   const res = parsePhotoAnswer($('pAnswer').value);
   if (!res) {
-    $('pErr').textContent = $('pAnswer').value.trim() ? 'V odpovědi chybí název nápadu ve formátu JSON. Zkopíruj celou odpověď z chatu.' : 'Vlož sem odpověď z chatu.';
+    $('pErr').textContent = $('pAnswer').value.trim() ? 'V odpovědi chybí název nápadu. Zkopíruj z chatu celou odpověď a vlož ji sem znovu.' : 'Vlož sem odpověď z chatu.';
     $('pAnswer').setAttribute('aria-invalid', 'true');
     $('pAnswer').focus();
     return;
