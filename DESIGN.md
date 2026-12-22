@@ -1,42 +1,33 @@
 ---
 name: Dárky
-description: Osobní evidence dárků v duchu českého funkcionalistického katalogu
+description: Osobní evidence dárků na jedné čisté vínové ploše
 colors:
-  paper: "#ffffff"
-  soft: "#f5f1f2"
-  ink: "#121212"
-  muted: "#5c5256"
-  hair: "#cdc4c7"
-  rule: "#ebe4e6"
-  field: "#827579"
-  wine: "#6e1e3a"
-  wine-line: "#a8677d"
-  action-dark: "#a8385c"
+  paper: "#6e1e3a"
+  paper-dark: "#1c0a11"
+  soft: "#83324e"
+  soft-dark: "#34141f"
+  ink: "#ffffff"
+  ink-dark: "#f7eef1"
+  muted: "#ecd2da"
+  muted-dark: "#cdb0ba"
+  field: "#d3a3b3"
+  field-dark: "#94707d"
   sun: "#f3d9a4"
-  fire: "#c2440c"
-  fire-ink: "#a83a08"
-  canvas: "#6e1e3a"
-  rail: "#54152c"
-  tag-alt: "#fbefd8"
   on-sun: "#2a0c16"
-  tag-ink: "#23101a"
+  alarm: "#ffc2a3"
+  toast-dark: "#4a2030"
+  scrim: "rgb(20 4 10 / .72)"
 typography:
-  numeral:
-    fontFamily: "Bahnschrift, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
-    fontSize: "4rem"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.03em"
   title:
-    fontFamily: "Bahnschrift, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
-    fontSize: "clamp(2rem, 4vw, 3rem)"
-    fontWeight: 700
-    lineHeight: 1.08
-    letterSpacing: "-0.02em"
+    fontFamily: "Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: "-0.015em"
   heading:
-    fontFamily: "Bahnschrift, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 700
+    fontFamily: "Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
   body:
     fontFamily: "Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "1rem"
@@ -45,111 +36,87 @@ typography:
     fontFamily: "Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "0.875rem"
 rounded:
-  input: "6px"
-  panel: "10px"
-  dialog: "18px"
-  tag: "14px"
-  sheet: "20px"
-  pill: "999px"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "14px"
-  lg: "26px"
+  control: "4px"
+  panel: "8px"
+  dialog: "12px"
 components:
-  button-primary:
-    backgroundColor: "{colors.wine}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.pill}"
+  button-text:
+    textColor: "{colors.sun}"
+    height: "44px"
+  button-confirm:
+    backgroundColor: "{colors.sun}"
+    textColor: "{colors.on-sun}"
+    rounded: "{rounded.control}"
     padding: "8px 22px"
     height: "44px"
-  nav-item-active:
-    backgroundColor: "{colors.sun}"
-    textColor: "{colors.ink}"
-  countdown-disc:
-    backgroundColor: "{colors.fire}"
-    textColor: "{colors.paper}"
-    size: "148px"
 ---
 
 # Design System: Dárky
 
 ## Overview
 
-**Creative North Star: „Sutnarův katalog“**
+**Creative North Star: „Čistá vínová“**
 
-Informace jsou uspořádané jako v dobře navrženém katalogu: velká čísla, šipky a kruhy jako značky, černé linky pod nadpisy sekcí a plné barevné plochy, které vždy něco znamenají. Klid má přednost: na obrazovce je jedna plná akce, ostatní jsou textové, a málo používané věci jsou sbalené pod srozumitelným názvem.
-
-- Vínový navigační pruh, bílá pracovní plocha.
-- Jeden velký údaj na obrazovku: počet dní do události.
-- Řádky místo karet.
+Celá appka je jedna vínová plocha s textem. Žádné karty, dělicí linky, stíny ani ozdoby; pořádek drží jen mezery, zarovnání a tři barvy textu. Na první pohled je vidět událost, za kolik dní je a co ještě koupit.
 
 ## Colors
 
-- **Vínová** (`wine`): navigace, hlavní akce, stav Koupeno. V tmavém motivu mají tlačítka a vybraný stav světlejší `action-dark`, aby nesplývaly s pozadím.
-- **Slunce** (`sun`): pouze aktivní položka navigace, tlačítka v hlášce a výběr textu.
-- **Rumělka** (`fire`, `fire-ink`): to, co hoří: odpočet do 30 dní, stav K nákupu, chyby a mazání.
-- **Neutrály:** `paper`, `soft`, `ink`, `muted`, `hair`, `field`.
+- **Vínová** (`paper`): celé pozadí včetně navigace a dialogů. V tmavém motivu téměř černá vínová.
+- **Bílá** (`ink`): názvy a obsah. **Tlumená růžová** (`muted`): ceny, poznámky, data, popisky.
+- **Žlutá** (`sun`): termín, vybraná položka, kroužky a všechno, na co se dá klepnout jako na akci. Jinde ne.
+- **Meruňková** (`alarm`): chyby a mazání.
+- `soft` je jen podklad potvrzení mazání přímo ve stránce.
 
-Tmavý motiv je volitelný a odvozený přes `light-dark()`; výchozí je světlý.
-
-**Pravidlo jediné žluté.** Žlutá nikdy není dekorace; říká „tady jsi“.
+Motivy se odvozují přes `light-dark()`; výchozí je světlejší vínová.
 
 ## Typography
 
-Dvě systémová písma, bez stahovaných souborů: nadpisy, název appky a číslice v kruhu a v navigaci jsou Bahnschrift (technické, užší), běžný text a ovládání Segoe UI. Mimo Windows nastupuje systémové písmo zařízení. Číslice jsou tabulkové.
-
-Čtyři velikosti textu (`--t-title`, `--t-head`, `--t-body`, `--t-small`) a jedna číslice v kruhu (`--t-num`). Žádné mezistupně. Na telefonu jsou stupně menší: 24, 17, 15 a 13 px; text v polích zůstává 16 px, jinak iPhone při psaní přiblíží stránku. Pod 13 px se nejde.
-
-**Pravidlo tučného písma.** Tučné je jen: nadpis stránky a sekce, název dárku nebo nápadu, hlavní plné tlačítko, číslo v kruhu, vybraná položka a chybová hláška. Všechno ostatní je obyčejné; význam nese barva a místo. Bez verzálek a nadtitulků.
+Jedno systémové písmo, Segoe UI. Čtyři velikosti (`--t-title`, `--t-head`, `--t-body`, `--t-small`); na telefonu 26, 15, 15 a 13 px, text v polích 16 px, jinak iPhone při psaní přiblíží stránku. Nadpis stránky je tenký a velký, tučné (600) jsou jen nadpisy sekcí, vybraná položka a hlavní akce. Bez verzálek a nadtitulků.
 
 ## Layout
 
-Dva sloupce: navigace 300 px (250 px pod 1080 px) a obsah na celou zbývající šířku, na všech stránkách stejně. V navigaci je nahoře název a hledání, obojí zůstává na očích i při dlouhém seznamu událostí. Mezi bloky je velká mezera (44–48 px), uvnitř malá; navigaci dělí mezery, ne linky. Pod 760 px se navigace mění na horní pruh (název s hledáním a vodorovné události) a spodní lištu (Dárky, Nápady, Lidé, Záloha; upomínka zálohy je žlutá tečka). Dole uprostřed nad lištou je kulaté tlačítko „+“ na dosah palce: u událostí přidá dárek, na stránce Nápady nápad. Dialogy se vysouvají zdola přes celou šířku a jejich tlačítka zůstávají přilepená dole; hláška je nad tlačítkem „+“. Seznam dárků je mřížka se sloupci značka, název (pod ním osoba a poznámka), cena, odkaz, akce. Název dárku má nejvýš 40rem, cena a akce stojí hned za ním, takže oko na širokém monitoru neputuje; čára řádku a podbarvení pod myší jdou přes celou šířku. Nápady mají pevné sloupce cena, Zařadit jako dárek, odkaz a koš; chybějící odkaz nebo cena nic neposune. Pod 1200 px se nápad skládá do dvou řádků.
+Na počítači vlevo navigace 300 px (250 px pod 1080 px) na stejné ploše, vpravo obsah. Název dárku má nejvýš 26rem, cena stojí hned za ním. Mezi sekcemi 36 px, řádky 48 px. Kroužky, nadpisy i text lícují na levé hraně.
+
+Na telefonu (do 760 px, na šířku do výšky 480 px) je nahoře hledání a jeden řádek událostí, dole lišta s pěti místy: Dárky, Nápady, Lidé, Záloha a žluté Přidat (dárek, na stránce Nápady nápad; jinde místo zůstane prázdné, ať se lišta neposouvá). Obsah pod lištou mizí do ztracena.
 
 ## Elevation & Depth
 
-Plocha je plochá. Hloubku mají jen dialog (tmavé pozadí) a hláška (jeden měkký stín).
+Žádné stíny. Dialog odděluje jen ztmavené pozadí, hlášku tmavší plocha.
 
 ## Shapes
 
-Kruh (odpočet, ikonová tlačítka), kapsle (tlačítka, hledání), mírně zaoblená pole (6 px), plochy 10 px, dialog a hláška 18 px. Sekci otevírá černá linka 3 px; řádky dělí jen světlá linka `rule`.
+Kruh má jediný význam: stav dárku. Pole mají jen spodní linku. Zaoblení 4 px ovládání, 8 px hláška a potvrzení, 12 px dialog.
 
 ## Components
 
-- **Nový nápad:** plné tlačítko na stránce Nápady, klávesa I odkudkoli; otevře stejný dialog jako úprava, Enter uloží.
-- **Hledání:** průsvitná kapsle na vínové pod názvem appky.
-- **Nápad z fotky:** obrysové tlačítko „Z fotky“ vedle „Nový nápad“; dialog ve dvou krocích: „Zkopírovat a otevřít claude.ai“, pak „Vložit ze schránky“ (nebo pole). Plné je vždy jen jedno tlačítko. Rozdělaný krok přežije 30 minut i obnovení stránky. Po načtení se otevře dialog nápadu předvyplněný k potvrzení.
+- **Kroužek:** stav i tlačítko. Prázdný = koupit, plný = koupeno, s fajfkou = předáno. Klepnutí posune dárek dál, u předaného vrátí na koupeno; popis je v bublině a pro čtečku. Kresba 18 px, dotyková plocha 44 px.
+- **Řádek dárku:** kroužek, název (pod ním osoba nebo poznámka), odkaz, cena. Klepnutí na název, na telefonu kamkoli mimo kroužek a odkaz, otevře úpravu. Předaný má tlumený název.
+- **Hlavička události:** název, pod ním žlutě „za 2 dny“ („dnes“, po termínu tlumeně „proběhlo“) a datum.
+- **Tlačítka:** žlutý text bez rámečku; plné žluté je jen hlavní tlačítko v dialogu.
+- **Události v navigaci:** nejbližší první, pak ty, kde zbývá koupit. Na telefonu jen název a drobně stav tam, kde je co dělat; vybraná se do pruhu sama posune.
+- **Dělení události:** má-li dárky pro víc lidí, je sekce za každou osobu (nejdřív komu zbývá koupit), hotoví jsou sbalení v „Hotovo“. Pro jednoho člověka jsou sekce podle stavu s počtem.
+- **Nápady:** název, cena, „Zařadit jako dárek“, odkaz, koš; pod 1200 px ve dvou řádcích. Nový nápad i klávesou I.
+- **Nápad z fotky:** dialog ve dvou krocích, plné je vždy jen jedno tlačítko. Rozdělaný krok přežije 30 minut i obnovení stránky.
+- **Lidé a události:** na počítači upravitelné řádky se slabou linkou pod poli, na telefonu řádek s „Upravit“, který se rozbalí.
+- **Proběhlá událost:** „Hotovo, smazat událost“ smaže událost i s dárky; potvrzení vypíše nepředané a smazání jde vrátit.
+- **Hláška:** tmavá plocha s „Vrátit zpět“; každá změna jde vrátit.
+- **Pohyb:** kroužek se vyplní a řádek přejede na nové místo. Omezený pohyb obojí vypíná.
 - **Synchronizace:** na stránce Záloha a kurzy formulář s tokenem GitHubu a heslem k šifrování a sbalený návod; po propojení tlačítko „Synchronizovat teď“, tiché „Odpojit toto zařízení“ a čas poslední synchronizace. Chyby (neplatný token, špatné heslo, offline) jsou česky pod tím.
-- **Dárky po lidech:** nahoře lidé, kterým zbývá koupit, pak ti, kterým zbývá předat; hotoví jsou sbalení v „Hotovo“. Záhlaví shrne „Zbývá koupit 2, předat 1.“
-- **Telefon:** „+“ je jediné hlavní tlačítko (plná tlačítka v záhlaví se skryjí) a při rolování dolů uhne. Pruh událostí je jen na Dárkách, každá událost má dva řádky (název, stav) a vybraná se do pruhu sama posune celá; za nejbližší jdou ty, kde zbývá koupit. Akce dárku stojí vedle názvu (do 360 px pod cenou) a klepnutí kamkoli jinam na visačku otevře úpravu. „Nový nápad“ v záhlaví na telefonu není. V Lidé a události je událost řádek s „Upravit“, který se rozbalí. Na šířku (výška do 480 px) je lišta v jednom řádku a spodní pruh nízký.
 - **Každý rok:** událost se zaškrtnutím „Každý rok“ se po termínu sama posune, když je vše předané; jinak má v záhlaví „Posunout na rok …“.
 - **Historie:** předané dárky z posunutých a smazaných proběhlých událostí zůstávají u osoby („Dostali dřív“ v Lidé a události, řádek „Dřív: …“ u jmen a v dialogu dárku).
-- **Prošlá událost:** kruh má inkoustový obrys, ne šedou výplň. „Zrušit předání“ je drobný tlumený odkaz.
-- **Visačky:** obsah leží na vínovém podkladu (`canvas`), pruh je tmavší. Dárky a nápady jsou papírové visačky (seříznuté rohy, bez dírky, ať se neplete se stavem; střídavě bílá a krémová), stránky nastavení jsou archy. Hlavní akce na vínové je krémová.
-- **Oslava:** proužek „x z y koupeno“, razítko PŘEDÁNO, konfety po posunu stavu vpřed (větší, když je u události vše koupené). Omezený pohyb animace vypíná.
 - **Aplikace:** appka má manifest a service worker, takže jde nainstalovat na plochu a otevře se i bez signálu (vždy se zkusí síť, při výpadku uložená kopie). Ikona: vínový čtverec, rumělkový kruh a bílé „D“ (`icons/`). Na Androidu je v nabídce Sdílet: sdílený odkaz otevře nový nápad s vyplněným názvem a odkazem. Na stránce Záloha a kurzy je blok Aplikace jen s tlačítkem Nainstalovat, a jen když ho prohlížeč nabídne.
 - **Bez vysvětlivek:** appka nepíše návody ani popisy funkcí. Text zůstává jen pro stav, chybu a potvrzení mazání.
-- **Kurzy měn:** obrysové tlačítko „Stáhnout aktuální kurzy“ a zaškrtávací pole pro automatické stažení jednou denně; pod nimi datum posledních kurzů. Ruční úprava kurzu zůstává.
-- **Zvýraznění řádku:** na širokém okně s myší se řádek pod kurzorem jemně podbarví.
-- **Proběhlá událost:** v záhlaví je vedle plné akce „Přidat dárek“ obrysové „Hotovo, smazat událost“. Smazání události je vždy stejné (i na stránce Lidé a události): smaže se s dárky, potvrzení vypíše nepředané, jde vrátit. U budoucí události je vedle „Přidat dárek“ tichý „Nový nápad“.
-- **Odpočet:** kruh 148 px (na mobilu 68 px); rumělkový do 30 dní, inkoustový u vzdálenějších, vínový, když je vše koupené, šedý po termínu.
-- **Značky stavů:** šipka (K nákupu), plný kruh (Koupeno), kruh s fajfkou (Předáno); tvar se liší i bez barvy.
-- **Řádek dárku:** název je tlačítko pro úpravu, vpravo jedna textová akce dalšího stavu. Při změně se značka „otiskne“ a řádek přejede na nové místo.
-- **Dělení události:** má-li dárky pro víc lidí, je sekce za každou osobu (jméno a kolik zbývá koupit a předat), uvnitř nekoupené, koupené a předané. Pro jednoho člověka zůstávají sekce podle stavu.
 - **Dialog s rozepsanými změnami:** zavření i Esc se nejdřív zeptá; dotaz nahradí tlačítka.
-- **Spodní stránky v pruhu:** přilepené dole, i když je událostí hodně.
-- **Hláška:** inkoustová kapsle se žlutými tlačítky; každá změna jde vrátit.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** dávej každé barevné ploše význam.
+- **Do** odděluj mezerou, ne linkou nebo plochou.
 - **Do** nech viditelné popisky u všech polí; v seznamech na širokém okně stačí jednou nad sloupcem.
-- **Don't** dávej každému řádku orámované tlačítko.
 - **Do** potvrzuj zahození rozepsaných změn a mazání, které bere i další data.
 
 ### Don't:
-- **Don't** přidávej karty s ikonou a nadpisem jako stavební prvek stránky.
+- **Don't** přidávej karty, stíny, ikony k textu ani ozdobné animace.
+- **Don't** používej žlutou na něco, co není termín, výběr nebo akce.
+- **Don't** používej kroužek k jinému účelu než ke stavu dárku.
 - **Don't** schovávej hlavní funkce do nabídky „Více“.
-- **Don't** přidávej další hlášky a ukazatele na úvodní obrazovku.

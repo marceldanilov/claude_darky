@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dárky</title>
-<meta name="theme-color" content="#54152c">
+<meta name="theme-color" content="#6e1e3a">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -12,485 +12,329 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c2440c'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='700' fill='%23fff'%3ED%3C/text%3E%3C/svg%3E">
 <script>try { var t = localStorage.getItem("darky-theme"); if (t === "dark" || t === "system") document.documentElement.dataset.theme = t; } catch (e) { /* světlý motiv */ }</script>
 <style>
+/* Jedna vínová plocha: žádné karty, linky ani stíny. Žlutá = termín, vybraná položka a akce. */
 :root {
   color-scheme: light;
-  --paper: light-dark(#ffffff, #151113);
-  --scrim: rgb(40 8 18 / .62);
-  --shadow: rgb(0 0 0 / .5);
-  --soft: light-dark(#f5f1f2, #201a1d);
-  --ink: light-dark(#121212, #f2f3f5);
-  --muted: light-dark(#5c5256, #b6abae);
-  --hair: light-dark(#cdc4c7, #403539);
-  --rule: light-dark(#ebe4e6, #2d2528);
-  --wine: light-dark(#54152c, #2b0a16);
-  --canvas: light-dark(#6e1e3a, #1c0a11);
-  --on-action: #fff;
-  --action: light-dark(#6e1e3a, #a8385c);
-  --wine-line: light-dark(#a8677d, #87485d);
-  --accent-ink: light-dark(#6e1e3a, #f0a8bd);
+  --paper: light-dark(#6e1e3a, #1c0a11);
+  --soft: light-dark(#83324e, #34141f);
+  --ink: light-dark(#ffffff, #f7eef1);
+  --muted: light-dark(#ecd2da, #cdb0ba);
   --sun: #f3d9a4;
-  --fire: #c2440c;
-  --fire-ink: light-dark(#a83a08, #ff9466);
-  --field: light-dark(#827579, #908287);
+  --on-sun: #2a0c16;
+  --alarm: #ffc2a3;
+  --field: light-dark(#d3a3b3, #94707d);
   --t-small: .875rem;
   --t-body: 1rem;
-  --t-head: 1.25rem;
-  --t-title: clamp(2rem, 4vw, 3rem);
-  --t-num: 4rem;
-  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  --font-head: "Bahnschrift", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  font-family: var(--font);
-  accent-color: var(--action);
+  --t-head: 1.125rem;
+  --t-title: 2.5rem;
+  --phone-bar: calc(56px + env(safe-area-inset-bottom));
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  accent-color: var(--sun);
 }
 :root[data-theme="system"] { color-scheme: light dark; }
 :root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scrollbar-color: var(--field) var(--paper); scrollbar-gutter: stable; scroll-padding: 24px 0 96px; }
+html { background: var(--paper); scrollbar-color: var(--field) var(--paper); scrollbar-gutter: stable; scroll-padding: 24px 0 96px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-size: var(--t-body); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
-::selection { background: var(--sun); color: #121212; }
-input, textarea { caret-color: var(--fire); }
-h1, h2, h3, .brand, .disc, .nav-days { font-family: var(--font-head); }
-h1, h2, h3 { line-height: 1.08; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+::selection { background: var(--sun); color: var(--on-sun); }
+h1, h2, h3 { line-height: 1.2; margin: 0; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
 p { margin: 0; text-wrap: pretty; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
-.ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; border-radius: 4px; }
+.ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Prvky formulářů */
+/* Prvky formulářů: jen spodní linka; nabídky a kalendář prohlížeče jsou tmavé */
 input:not([type="radio"]):not([type="file"]):where(:not([type="checkbox"])), select, textarea {
-  width: 100%; min-height: 44px; padding: 9px 12px; background: var(--paper); border: 2px solid var(--field); border-radius: 6px;
+  width: 100%; min-height: 44px; padding: 9px 0; background-color: transparent; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; caret-color: var(--sun); color-scheme: dark;
 }
+select { appearance: none; padding-right: 22px; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23f3d9a4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.200l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 2px center / 12px; }
+option { background: #2a0c16; color: #fff; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
-input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 0; border-color: transparent; }
-input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--fire-ink); }
-input[readonly] { background: var(--soft); border-style: dashed; }
+input:hover, select:hover, textarea:hover { border-color: var(--ink); }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--alarm); }
+input[readonly] { border-bottom-style: dashed; }
 textarea { resize: vertical; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 22px; background: transparent; border: 2px solid var(--ink); border-radius: 999px; text-decoration: none; }
-.btn:hover { background: var(--ink); color: var(--paper); }
-.btn.solid { font-weight: 700; background: var(--ink); color: var(--paper); }
-.btn.solid:hover { background: var(--action); border-color: var(--action); color: #fff; }
-.btn.quiet { border-color: transparent; color: var(--accent-ink); }
-.btn.quiet:hover { background: var(--soft); color: var(--accent-ink); }
-.btn.blue { font-weight: 700; background: var(--action); border-color: var(--action); color: var(--on-action); }
-.btn.blue:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.btn.danger { border-color: var(--fire-ink); color: var(--fire-ink); }
-.btn.danger:hover { background: var(--fire); border-color: var(--fire); color: #fff; }
-.btn:active, .round:active { scale: .97; }
-.round { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; background: transparent; border: 0; border-radius: 50%; color: var(--ink); }
-.round:hover { background: var(--soft); }
-.round.danger:hover { background: var(--fire); color: #fff; }
-.link { background: none; border: 0; padding: 0; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
-.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; min-width: 0; }
-.field > span, .field > label { font-size: var(--t-small); }
+/* Tlačítko je žlutý text; plné je jen potvrzení v dialogu */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 0; background: transparent; border: 0; border-radius: 4px; color: var(--sun); text-decoration: none; text-underline-offset: 4px; }
+.btn:hover { text-decoration: underline; }
+.btn.blue { font-weight: 600; }
+.btn.danger { color: var(--alarm); }
+.dlg .btn.blue, .skip { padding-inline: 22px; background: var(--sun); color: var(--on-sun); }
+.round { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; background: transparent; border: 0; border-radius: 50%; color: var(--muted); }
+.round:hover { color: var(--sun); }
+.round.danger:hover { color: var(--alarm); }
+.link { background: none; border: 0; padding: 0; color: var(--sun); text-decoration: underline; text-underline-offset: 3px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
+.field > span, .field > label { font-size: var(--t-small); color: var(--muted); }
 .hint { color: var(--muted); font-size: var(--t-small); max-width: 70ch; }
+.hint a { color: var(--sun); }
 .hint:empty { display: none; }
-.warn { color: var(--fire-ink); font-weight: 700; }
+.warn { color: var(--alarm); }
 
 /* Rozvržení */
 .app { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
-.side { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; scroll-padding: 140px 0 200px; display: flex; flex-direction: column; padding: 0 18px; background: var(--wine); color: #fff; scrollbar-color: var(--wine-line) var(--wine); }
-.side :focus-visible { outline-color: var(--sun); outline-offset: -3px; }
-.side-head { position: sticky; top: 0; z-index: 1; flex: none; display: grid; gap: 18px; padding: 28px 0 20px; background: var(--wine); }
-.brand { font-size: var(--t-head); font-weight: 700; line-height: 1; padding: 0 12px; }
-.find { position: relative; display: flex; align-items: center; min-width: 0; }
-.find .ic { position: absolute; left: 14px; pointer-events: none; }
-.side .find input:not([type="radio"]):not([type="file"]) { min-height: 46px; padding-left: 44px; color: #fff; background: rgb(255 255 255 / .1); border: 2px solid var(--wine-line); border-radius: 999px; color-scheme: dark; caret-color: var(--sun); }
-.side .find input::placeholder { color: #fff; }
-.side .find input:focus-visible { outline: 3px solid var(--sun); outline-offset: 0; border-color: transparent; }
-.nav-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; width: 100%; min-height: 56px; margin-bottom: 4px; padding: 8px 12px; text-align: left; background: transparent; color: #fff; border: 0; border-radius: 10px; }
-.nav-item:hover { background: rgb(255 255 255 / .12); }
+.side { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; scroll-padding: 140px 0 200px; display: flex; flex-direction: column; padding: 0 24px 0 40px; background: var(--paper); scrollbar-color: var(--field) var(--paper); }
+.side-head { position: sticky; top: 0; z-index: 1; flex: none; display: grid; gap: 12px; padding: 40px 0 24px; background: var(--paper); }
+.brand { font-size: var(--t-head); font-weight: 600; line-height: 1.2; }
+.nav-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; width: 100%; min-height: 44px; padding: 10px 0; text-align: left; background: transparent; border: 0; line-height: 1.4; }
+.nav-item:hover .nav-name, .nav-add:hover, .past summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .nav-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
-.nav-sub { grid-column: 1; font-size: var(--t-small); }
-.nav-days { grid-column: 2; grid-row: 1 / span 2; font-size: var(--t-head); text-align: right; }
-.nav-days small { font-size: var(--t-small); margin-left: 3px; }
-.nav-item[aria-current] { background: var(--sun); color: #121212; }
-.nav-item[aria-current] .nav-name { font-weight: 700; }
-.nav-add { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; padding: 8px 12px; background: transparent; color: #fff; border: 0; border-radius: 10px; text-align: left; }
-.nav-add:hover { background: rgb(255 255 255 / .12); }
-.past summary:hover { background: rgb(255 255 255 / .12); }
-.past summary { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; cursor: pointer; font-size: var(--t-small); }
-.side-foot { position: sticky; bottom: 0; flex: none; margin-top: auto; padding: 24px 0 18px; background: var(--wine); }
-.side-foot::before { content: ""; display: block; height: 2px; margin: 0 12px 10px; background: var(--wine-line); }
-.side-foot .nav-item { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 44px; margin-bottom: 2px; }
-.side-foot .nav-sub { grid-column: 2; }
-.side-foot .nav-count { grid-column: 3; grid-row: 1; }
-.nav-name .short { display: none; }
+.nav-sub { grid-column: 1; font-size: var(--t-small); color: var(--muted); }
+.nav-days, .nav-count { grid-column: 2; grid-row: 1; color: var(--muted); text-align: right; }
+.nav-item[aria-current] .nav-name { color: var(--sun); font-weight: 600; }
+.nav-add { display: block; min-height: 44px; padding: 8px 0; background: transparent; border: 0; color: var(--sun); text-align: left; }
+.past summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--muted); }
+.side-foot { position: sticky; bottom: 0; flex: none; margin-top: auto; padding: 24px 0 28px; background: var(--paper); }
+.nav-name .short, .narrow-only { display: none !important; }
 .fab { display: none; }
-.side-foot .ic { grid-row: 1 / span 2; }
-
-.content { min-width: 0; padding: 0 clamp(16px, 4vw, 64px) 96px; }
-main:focus { outline: none; }
-.alerts { display: grid; gap: 8px; margin-bottom: 12px; }
+.content { min-width: 0; padding: 0 clamp(24px, 6vw, 96px) 96px; }
+main:focus, .title:focus { outline: none; }
+.alerts { display: grid; gap: 8px; }
 .alerts:empty { display: none; }
-.alerts p { padding: 12px 16px; border: 2px solid var(--fire-ink); border-radius: 10px; overflow-wrap: anywhere; }
+.alerts p { padding: 16px 0 0; color: var(--alarm); overflow-wrap: anywhere; }
 
 /* Hlavička události */
-.hero { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 32px; padding: 40px 0 16px; }
-.disc { flex: none; display: grid; place-content: center; justify-items: center; width: 148px; height: 148px; border-radius: 50%; background: var(--fire); color: #fff; font-weight: 700; line-height: 1; view-transition-name: disc; }
-.disc b { font-weight: 700; font-size: var(--t-num); letter-spacing: -.03em; }
-.disc b.word { font-size: var(--t-head); letter-spacing: 0; }
-.disc span { font-size: var(--t-body); margin-top: 4px; }
-.disc.done { background: var(--action); }
-.disc.later { background: var(--ink); color: var(--paper); }
-.disc.gone { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); }
-.disc.gone span { font-size: var(--t-body); }
-.hero-text { flex: 1 1 16rem; min-width: 0; display: grid; justify-items: start; gap: 6px; }
-.hero-text > .btn, .hero-acts { margin-top: 10px; }
-.hero-acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.when { color: var(--muted); }
-.title { font-size: var(--t-title); letter-spacing: -.02em; }
-.title:focus { outline: none; }
-.lead { font-size: var(--t-body); max-width: 60ch; }
+.hero, .page-head { display: grid; justify-items: start; gap: 6px; padding: 36px 0 0; }
+.title, .due { font-size: var(--t-title); line-height: 1.2; font-weight: 400; letter-spacing: -.015em; }
+.due { color: var(--sun); }
+.due.gone, .when { color: var(--muted); }
+.hero-acts { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 6px; }
+.lead { max-width: 60ch; }
 
 /* Sekce a řádky */
-.sect { margin-top: 44px; }
-.sect-head, .past-sect summary { display: flex; align-items: baseline; gap: 12px; padding-bottom: 8px; border-bottom: 3px solid var(--ink); font-size: var(--t-head); font-weight: 700; }
-.past-sect summary { cursor: pointer; min-height: 44px; border-bottom: 1px solid var(--rule); }
-.past-sect[open] summary { border-bottom: 3px solid var(--ink); }
-.past-sect summary h2 { font-size: inherit; }
-.past-sect summary::after { content: "Zobrazit"; margin-left: auto; margin-right: 12px; font-size: var(--t-small); font-weight: 400; color: var(--accent-ink); }
+.sect { margin-top: 36px; }
+.sect-head, .past-sect summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: var(--t-head); }
+.sect-head h2, .past-sect summary h2 { font-size: inherit; min-width: 0; }
+.past-sect summary { align-items: center; min-height: 44px; cursor: pointer; }
+.past-sect summary::after { content: "Zobrazit"; font-size: var(--t-body); color: var(--sun); }
 .past-sect[open] summary::after { content: "Skrýt"; }
-.n { font-weight: 400; color: var(--muted); }
-.sect-head h2 { font-size: inherit; min-width: 0; }
-.sect-head { flex-wrap: wrap; row-gap: 2px; }
-.sect-head .n { white-space: nowrap; }
-.past-sect .n { white-space: normal; }
-.past-line { margin-top: 8px; }
-.act.undo-act { font-size: var(--t-small); font-weight: 400; color: var(--muted); }
+.n { font-size: var(--t-body); color: var(--muted); }
 .history ul { max-width: 40rem; }
-.history li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.history li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
 .rows { list-style: none; margin: 0; padding: 0; }
-.row { display: grid; grid-template-columns: 30px minmax(0, 40rem) minmax(80px, 8rem) 44px 9.5rem; grid-template-areas: "mark name price link act"; align-items: center; column-gap: 14px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid var(--rule); background: var(--paper); }
-.mark { grid-area: mark; width: 26px; height: 26px; }
-.mark.napad { color: var(--fire-ink); }
-.mark.koupeno { color: var(--accent-ink); }
-.what { grid-area: name; min-width: 0; display: grid; justify-items: start; }
-.name { background: none; border: 0; padding: 4px 0; min-height: 32px; text-align: left; font-size: var(--t-body); font-weight: 700; overflow-wrap: anywhere; }
+/* Kroužek má dotykovou plochu 44 px, kresbou ale lícuje s nadpisem */
+.row { position: relative; display: grid; align-items: center; column-gap: 12px; min-height: 48px; }
+.row.gift { grid-template-columns: 44px minmax(0, 26rem) minmax(80px, 8rem) 44px; grid-template-areas: "act name price link"; margin-left: -13px; column-gap: 4px; }
+.act { grid-area: act; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--sun); }
+.mark { width: 18px; height: 18px; overflow: visible; }
+.act .mark { transition: scale .2s cubic-bezier(.16, 1, .3, 1); }
+.act:hover .mark { scale: 1.25; }
+.what { grid-area: name; min-width: 0; display: grid; justify-items: start; padding: 6px 0; }
+.name { background: none; border: 0; padding: 0; text-align: left; overflow-wrap: anywhere; }
 .name:hover { text-decoration: underline; text-underline-offset: 4px; }
-.meta { max-width: 100%; color: var(--muted); font-size: var(--t-small); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.note { color: var(--muted); font-size: var(--t-small); }
-.price { grid-area: price; text-align: right; }
-.price small { display: block; color: var(--muted); font-size: var(--t-small); }
-.price small.warn { color: var(--fire-ink); }
+.st-predano .name { color: var(--muted); }
+.meta, .note { max-width: 100%; color: var(--muted); font-size: var(--t-small); overflow-wrap: anywhere; }
+.meta { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.price { grid-area: price; text-align: right; color: var(--muted); }
+.price small { display: block; font-size: var(--t-small); }
+.price small.warn { color: var(--alarm); }
 .row > .round { grid-area: link; }
-.act { grid-area: act; width: 100%; justify-content: flex-end; padding-inline: 12px; line-height: 1.2; text-align: right; }
 .skip { position: fixed; top: 8px; left: 8px; z-index: 60; translate: 0 -200%; }
 .skip:focus-visible { translate: none; }
 .skip:not(:focus-visible) { pointer-events: none; }
-.narrow-only { display: none !important; }
-.empty { padding: 20px 0; max-width: 60ch; }
-.empty .btn { margin-top: 14px; margin-right: 8px; }
+.empty { padding: 20px 0; }
 
 /* Stránky */
-.page-head { display: grid; gap: 10px; padding: 40px 0 0; justify-items: start; }
-.idea-row { grid-template-columns: 30px minmax(0, 40rem) 9rem 12rem 44px 44px; grid-template-areas: "mark name price conv link del"; }
-.idea-row > .convert { grid-area: conv; width: 100%; justify-content: flex-end; padding-inline: 12px; line-height: 1.2; text-align: right; }
+#ideaList { margin-top: 24px; }
+.idea-row { grid-template-columns: minmax(0, 34rem) 8rem 10rem 44px 44px; grid-template-areas: "name price conv link del"; }
+.idea-row > .convert { grid-area: conv; justify-content: flex-end; }
 .idea-row > .round.del { grid-area: del; }
-.idea-row .note { white-space: normal; overflow-wrap: anywhere; }
-.cols { display: grid; gap: 8px; }
-.add { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 16px 0 20px; }
+.add { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; padding: 12px 0 20px; }
 .add .field { flex: 1 1 11rem; max-width: 26rem; }
-.edit-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 8px 0; border-bottom: 1px solid var(--rule); }
-.edit-row input:not([type="radio"]), .edit-row select { border-color: transparent; background-color: var(--soft); }
-.edit-row input:not([type="radio"]):hover, .edit-row select:hover { border-color: var(--field); }
+.edit-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; padding: 8px 0; }
+.edit-row input:not([type="radio"]):not(:hover):not(:focus), .edit-row select:not(:hover):not(:focus) { border-color: color-mix(in srgb, var(--field) 35%, transparent); }
 .col-head { display: none; }
 .sub-head { margin: 28px 0 0; font-size: var(--t-body); }
 .edit-row .field { flex: 1 1 8rem; }
 .edit-row .field.grow { flex-basis: 11rem; }
 .edit-row .check { white-space: nowrap; }
-.edit-row .field > span, .edit-row .field > label { font-weight: 400; color: var(--muted); font-size: var(--t-small); }
 .edit-row .count { flex: 0 0 4.5rem; align-self: end; display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--t-small); }
-.confirm { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px; border: 2px solid var(--fire-ink); border-radius: 10px; }
+.confirm { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center; padding: 14px 18px; background: var(--soft); border-radius: 8px; }
 .confirm p, .confirm ul { flex: 1 1 100%; }
 .confirm ul { margin: 0; }
-.block { margin-top: 48px; display: grid; gap: 14px; justify-items: start; }
-.block > .sect-head, .block > .add, .block > .rows { justify-self: stretch; }
-.rate-sync { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.block { margin-top: 44px; display: grid; gap: 10px; justify-items: start; }
+.block > .add, .block > .rows, .block > .more { justify-self: stretch; }
+.block .hero-acts { margin-top: 0; }
+.rate-sync { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
 .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
-.check input { flex: none; width: 20px; height: 20px; margin: 0; }
-.rate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.check input { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1px solid var(--field); border-radius: 4px; }
+.check input:checked { border-color: var(--sun); background: var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%232a0c16' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.500 6.500 5 9l4.500-5.500'/%3E%3C/svg%3E") center / 14px; }
+.rate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 4px 0; }
 .rate-row label { width: 6.5rem; }
 .rate-row input:not([type="radio"]) { width: 9rem; }
 .rate-row .hint { flex: 1 1 100%; }
 .rate-row .used { color: var(--muted); font-size: var(--t-small); }
 .block select { max-width: 18rem; }
-.block > .more { justify-self: stretch; }
-.more > summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--accent-ink); }
-.more a { color: var(--accent-ink); }
-details.more[open] { display: block; }
+.more > summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--sun); }
+.more a { color: var(--sun); }
 .dlg .more > .field { margin-top: 10px; }
 
 /* Dialogy */
-dialog { width: min(36rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; overflow: auto; overscroll-behavior: contain; }
-dialog::backdrop { background: var(--scrim); }
-.dlg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px clamp(16px, 4vw, 28px) 24px; }
+dialog { width: min(34rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; background: var(--paper); color: var(--ink); border: 0; border-radius: 12px; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--field) var(--paper); }
+dialog::backdrop { background: rgb(20 4 10 / .72); }
+.dlg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px clamp(16px, 4vw, 32px) 28px; }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dlg-head h2 { font-size: var(--t-head); }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 14px; }
-.price-row { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; gap: 14px; }
-.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-width: 0; margin: 0; padding: 0; border: 0; gap: 6px; }
-.stages legend { font-size: var(--t-small); margin-bottom: 4px; padding: 0; }
-.stages label { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 4px 6px; border: 2px solid var(--field); border-radius: 999px; cursor: pointer; text-align: center; line-height: 1.2; }
+.dlg-head .round { margin-right: -11px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 18px 24px; }
+.price-row { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; gap: 24px; }
+.stages { display: flex; flex-wrap: wrap; min-width: 0; margin: 0; padding: 0; border: 0; gap: 0 28px; }
+.stages legend { font-size: var(--t-small); color: var(--muted); padding: 0; }
+.stages label { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 4px; cursor: pointer; color: var(--muted); }
 .stages input { position: absolute; opacity: 0; }
-.stages label:not(:has(:checked)):hover { background: var(--soft); }
-.stages label:has(:checked) { background: var(--action); border-color: var(--action); color: #fff; font-weight: 700; }
-.stages label:has(:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
-.stages .mark { width: 20px; height: 20px; color: inherit; }
+.stages label:hover { color: var(--ink); }
+.stages label:has(:checked) { color: var(--sun); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.stages label:has(:focus-visible) { outline: 2px solid var(--sun); outline-offset: 2px; }
 .steps { margin: 0; padding-left: 1.4em; display: grid; gap: 18px; }
 .steps > li > * + * { margin-top: 10px; }
-.steps > li::marker { font-weight: 700; }
-.steps textarea { width: 100%; margin-top: 8px; font-size: var(--t-small); }
-a.btn { text-decoration: none; color: var(--ink); }
-.dlg-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-.dlg-foot .end { display: flex; gap: 10px; margin-left: auto; }
+.steps > li::marker { font-weight: 600; }
+.steps textarea { font-size: var(--t-small); }
+.dlg-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 28px; }
+.dlg-foot .end { display: flex; gap: 28px; margin-left: auto; }
 
 /* Hláška */
-.toast { position: fixed; inset: auto auto 20px 50%; translate: -50% 0; margin: 0; width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px 10px 20px; background: var(--ink); color: var(--paper); border: 0; border-radius: 18px; box-shadow: 0 10px 28px -8px var(--shadow); z-index: 50; }
+.toast { position: fixed; inset: auto auto 20px 50%; translate: -50% 0; margin: 0; width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding: 4px 20px; background: light-dark(#2a0c16, #4a2030); color: #fff; border: 0; border-radius: 8px; z-index: 50; }
 .toast:not(:popover-open):not(.fallback-open) { display: none; }
-.toast span { overflow-wrap: anywhere; }
-.toast button { min-height: 40px; padding: 6px 16px; background: var(--sun); color: #121212; border: 0; border-radius: 999px; font-weight: 700; }
-.toast :focus-visible { outline-color: var(--sun); }
+.toast span { padding: 8px 0; overflow-wrap: anywhere; }
+.toast button { min-height: 44px; padding: 6px 0; background: none; color: var(--sun); border: 0; font-weight: 600; }
 
-/* Přesun řádku mezi sekcemi */
+/* Přesun řádku a vyplnění kroužku */
 ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
-.fresh .mark { animation: stamp .45s cubic-bezier(.16, 1, .3, 1); }
-@keyframes stamp { from { scale: 1.9; rotate: -90deg; } }
+.fresh .mark { animation: vyplnit .4s cubic-bezier(.16, 1, .3, 1); }
+@keyframes vyplnit { from { scale: .3; } }
 
-/* Na širokém okně drží zvýraznění pod kurzorem název, cenu a akci v jednom řádku */
-@media (hover: hover) and (min-width: 761px) {
-  .row:hover { --hover: color-mix(in srgb, var(--soft) 65%, var(--paper)); background: var(--hover); box-shadow: -12px 0 0 var(--hover), 12px 0 0 var(--hover); }
-}
 @media (min-width: 761px) and (max-width: 1279px) {
   #eventRows .edit-row { display: grid; grid-template-columns: minmax(0, 1fr) 10rem minmax(0, 9rem); align-items: end; }
   #eventRows .edit-row > .round { justify-self: end; }
   #eventRows .edit-row > .confirm { grid-column: 1 / -1; }
 }
 @media (min-width: 1280px) {
-  .col-head, #eventRows .edit-row { display: grid; grid-template-columns: minmax(9rem, 28rem) 9.75rem 9rem 7rem 4.5rem 44px; gap: 10px; align-items: center; }
-  .col-head.people, #peopleRows .edit-row { display: grid; align-items: center; gap: 10px; grid-template-columns: minmax(0, 28rem) 4.5rem 44px; }
-  .col-head { color: var(--muted); font-size: var(--t-small); padding: 10px 0 6px; border-bottom: 3px solid var(--ink); }
-  .col-head span { padding-left: 14px; }
+  .col-head, #eventRows .edit-row { display: grid; grid-template-columns: minmax(9rem, 24rem) 9.75rem 9rem 7rem 4.5rem 44px; gap: 20px; align-items: center; }
+  .col-head.people, #peopleRows .edit-row { display: grid; align-items: center; gap: 20px; grid-template-columns: minmax(0, 24rem) 4.5rem 44px; }
+  .col-head { color: var(--muted); font-size: var(--t-small); padding-top: 8px; }
+  .edit-row { padding: 2px 0; }
   .edit-row .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .edit-row .confirm { grid-column: 1 / -1; }
 }
-/* Řádky tu končí dřív než čára sekce, proto se Zobrazit drží u názvu a ne na kraji */
-@media (min-width: 1480px) {
-  .past-sect summary::after { margin-left: 1.5rem; }
-}
 @media (max-width: 1200px) {
-  .row.idea-row { grid-template-columns: 30px minmax(0, 1fr) 12rem 44px 44px; grid-template-areas: "mark name name name name" "mark price conv link del"; column-gap: 10px; row-gap: 2px; }
-  .idea-row > .mark { align-self: start; margin-top: 8px; }
+  .idea-row { grid-template-columns: minmax(0, 1fr) auto 44px 44px; grid-template-areas: "name name name name" "price conv link del"; padding-bottom: 8px; }
+  .idea-row .what { padding-bottom: 0; }
   .idea-row > .price { text-align: left; }
-  .idea-row .price small { display: inline; margin-left: 8px; white-space: nowrap; }
+  .idea-row .price small { display: inline; margin-left: 8px; }
 }
 @media (max-width: 1080px) {
   .app { grid-template-columns: 250px minmax(0, 1fr); }
-  .row.gift { grid-template-columns: 30px minmax(0, 1fr) minmax(70px, 7rem) 44px 9rem; column-gap: 10px; }
+  .side { padding-left: 24px; }
 }
 /* Telefon; druhá podmínka je telefon na šířku */
 @media (max-width: 760px), (max-height: 480px) and (min-width: 561px) and (max-width: 950px) {
-  :root { --t-small: .8125rem; --t-body: .9375rem; --t-head: 1.0625rem; --t-title: 1.5rem; }
+  :root { --t-small: .8125rem; --t-body: .9375rem; --t-head: .9375rem; --t-title: 1.625rem; }
   /* Pod 16 px by iPhone při psaní přiblížil stránku */
-  input, select, textarea { font-size: max(16px, 1rem); }
-  html { scroll-padding: 8px 0 156px; }
+  input, select, textarea, .steps textarea { font-size: max(16px, 1rem); }
+  html { scroll-padding: 8px 0 80px; }
   .app { display: block; }
-  .side { position: static; height: auto; overflow: visible; padding: 8px env(safe-area-inset-right) 0 env(safe-area-inset-left); }
-  .side-head { position: static; display: flex; align-items: center; gap: 12px; padding: 0 12px 8px; }
-  .brand { padding: 0 4px; }
-  .find { flex: 1; }
-  .events { display: flex; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 12px 8px; gap: 8px; align-items: stretch; }
-  .events > * { flex: none; }
-  .events .nav-name { display: block; max-width: 13rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .events .nav-sub { white-space: nowrap; }
-  .events .nav-item { align-content: center; width: auto; min-height: 48px; padding-inline: 10px; margin: 0; border: 2px solid var(--wine-line); }
-  .events .nav-item[aria-current] { border-color: var(--sun); }
-  .events .nav-add { margin: 0; border: 2px dashed var(--wine-line); border-radius: 10px; }
-  .events .past { display: flex; gap: 8px; }
-  .events .past summary { height: 100%; border: 2px solid var(--wine-line); border-radius: 10px; list-style: none; }
-  .side-foot { position: fixed; inset: auto 0 0 0; z-index: 10; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 4px calc(4px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left)); background: var(--wine); }
-  .side-foot::before { display: none; }
-  .side-foot .nav-item { margin: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: center; border: 0; border-radius: 10px; padding: 6px 2px; font-size: var(--t-small); line-height: 1.2; }
-  .side-foot .narrow-only { display: flex !important; }
-  .side-foot .nav-sub, .side-foot .nav-count { display: none; }
-  .side-foot .nav-item { min-height: 56px; }
-  .side-foot .nav-name .long { display: none; }
-  .side-foot .nav-name .short { display: inline; }
+  .side { position: static; height: auto; overflow: visible; padding: 4px max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
+  .side-head { position: static; display: block; padding: 0; }
+  .brand { display: none; }
+  .events { display: flex; align-items: center; gap: 22px; margin-inline: -20px; padding: 4px 20px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .events > *, .events .past > * { flex: none; }
+  .events .nav-item { display: flex; align-items: center; gap: 6px; width: auto; white-space: nowrap; }
+  .events .nav-name { display: block; max-width: 13rem; text-overflow: ellipsis; }
+  .events .nav-item:not([aria-current]) .nav-name { color: var(--muted); }
+  /* V pruhu stačí název; stav jen tam, kde je co dělat */
+  .events .nav-days, .events .nav-who { display: none; }
+  .events .nav-item:not(.todo) .nav-sub, .events .nav-item[aria-current] .nav-sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .events .nav-item { position: relative; }
+  .events .past { display: flex; align-items: center; gap: 22px; }
+  .events .past summary { list-style: none; }
+  body.subpage .events { display: none; }
+  /* Spodní lišta: pět stejných míst, páté je Přidat */
+  .side-foot { position: fixed; inset: auto 0 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--phone-bar); padding: 0 0 env(safe-area-inset-bottom); }
+  .side-foot::before { content: ""; position: absolute; inset: -20px 0 100%; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
+  .side-foot .narrow-only { display: grid !important; }
+  .side-foot .nav-item { display: grid; grid-template-columns: auto; place-content: center; min-height: 56px; padding: 0; font-size: var(--t-small); text-align: center; }
+  .side-foot .nav-item:not([aria-current]) .nav-name { color: var(--muted); }
+  .side-foot .nav-sub, .side-foot .nav-count, .nav-name .long { display: none; }
+  .nav-name .short { display: inline !important; }
   /* Upomínka zálohy: tečka u názvu, text jen pro čtečku */
   .side-foot .stale .nav-sub { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .side-foot .stale .nav-name::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 5px; vertical-align: 2px; border-radius: 50%; background: var(--sun); }
-  .side-foot .stale[aria-current] .nav-name::after { background: currentColor; }
-  .fab { position: fixed; z-index: 11; left: calc(50% - 30px); bottom: calc(76px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 3px solid var(--paper); border-radius: 50%; background: var(--action); color: #fff; box-shadow: 0 6px 16px -6px var(--shadow); }
-  .fab[hidden] { display: none; }
-  @media (max-width: 360px) { .fab { left: calc(50% - 26px); width: 52px; height: 52px; } }
-  .fab .ic { width: 26px; height: 26px; }
-  .fab:active { background: var(--ink); }
-  /* Při rolování dolů uhne, ať nezakrývá akce v řádcích */
-  .fab.away:not(:focus-visible) { opacity: 0; translate: 0 16px; pointer-events: none; }
-  .fab { transition: opacity .18s ease-out, translate .18s ease-out; }
-  .fab-twin { display: none !important; }
-  body.subpage .events { display: none; }
-  .events .nav-item { padding-block: 4px; }
-  .wide-only { display: none !important; }
-  /* Dialogy se vysouvají zdola, potvrzovací tlačítka jsou u palce */
-  dialog { width: 100%; max-width: none; margin: auto 0 0; max-height: calc(100dvh - 12px); border: 0; border-radius: 18px 18px 0 0; }
-  .dlg { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-  dialog .dlg-foot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 1; margin-inline: -16px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
-  .steps textarea { font-size: max(16px, 1rem); }
-  .stages label { flex-direction: column; gap: 2px; border-radius: 18px; padding-block: 8px; font-size: var(--t-small); }
-  .content { padding: 0 max(16px, env(safe-area-inset-right)) calc(150px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  main { padding-top: 10px; }
-  .hero { align-items: center; gap: 12px 16px; padding: 6px 0 0; }
-  .hero-acts .btn.quiet { padding-inline: 0; }
-  .past-sect summary::after { margin-right: 0; }
-  .edit-row .count { flex: 1 1 8rem; }
-  .disc { width: 68px; height: 68px; }
-  .disc b { font-size: var(--t-title); }
-  .disc b.word { font-size: var(--t-head); }
-  .disc span, .disc.gone span { font-size: var(--t-small); margin-top: 2px; }
-  .disc.gone { border-width: 2px; }
-  .hero-text { flex-basis: 10rem; gap: 1px; }
-  .hero-text > .btn, .hero-acts { margin-top: 6px; }
+  .side-foot .stale .nav-name::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 4px; vertical-align: 2px; border-radius: 50%; background: var(--sun); }
+  .fab { position: fixed; z-index: 11; right: 0; bottom: 0; display: block; width: 20%; height: var(--phone-bar); padding: 0 0 env(safe-area-inset-bottom); background: none; border: 0; color: var(--sun); font-size: var(--t-small); font-weight: 600; }
+  .fab-twin, .wide-only { display: none !important; }
+  .content { padding: 0 max(20px, env(safe-area-inset-right)) calc(32px + var(--phone-bar)) max(20px, env(safe-area-inset-left)); }
+  .hero, .page-head { gap: 2px; padding-top: 12px; }
+  .hero-acts { margin-top: 0; }
+  .due + .when { margin-top: 2px; }
   .sect { margin-top: 18px; }
-  .sect-head, .past-sect summary, .past-sect[open] summary { padding-bottom: 4px; border-bottom-width: 1px; }
-  .past-line { margin-top: 4px; }
-  .page-head { padding-top: 8px; }
-  .block { margin-top: 20px; }
-  /* Akce stojí vedle názvu; celá visačka otevře úpravu, akce a odkaz leží nad ní */
-  .row.gift { grid-template-columns: 24px minmax(0, 1fr) auto auto; grid-template-areas: "mark name link act" "mark price link act"; column-gap: 10px; row-gap: 0; }
-  .row { min-height: 60px; }
-  .row .name { min-height: 0; padding: 0; line-height: 1.35; }
+  .block { margin-top: 28px; }
+  #ideaList { margin-top: 8px; }
+  /* Kroužek posune stav, klepnutí jinam na řádek otevře úpravu */
+  .row { min-height: 44px; }
+  .row.gift { grid-template-columns: 44px minmax(0, 1fr) auto auto; grid-template-areas: "act name link price"; }
+  .row .name { line-height: 1.4; }
   .row .name::after { content: ""; position: absolute; inset: 0; }
-  .row > .btn, .row > .round { position: relative; z-index: 1; }
-  .row > .mark { width: 24px; height: 24px; }
-  .price { align-self: center; text-align: left; }
-  .price small { display: inline; margin-left: 8px; white-space: nowrap; }
-  .act { width: auto; max-width: 9rem; justify-self: end; padding-inline: 8px 0; }
-  .row.idea-row { grid-template-columns: 24px minmax(0, 1fr) auto auto; grid-template-areas: "mark name price price" "mark conv link del"; column-gap: 10px; row-gap: 0; }
-  .idea-row > .mark { margin-top: 0; align-self: center; }
-  .idea-row > .price { align-self: start; text-align: right; }
+  .row > .btn, .row > .round, .row > .act { position: relative; z-index: 1; }
+  .what { padding: 4px 0; }
+  .idea-row { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "name name price price" "conv conv link del"; row-gap: 0; }
+  .idea-row > .price { text-align: right; }
   .idea-row .price small { display: block; margin-left: 0; }
-  .idea-row > .convert { width: auto; margin-left: -2px; justify-self: start; justify-content: flex-start; padding-inline: 0; text-align: left; }
+  .idea-row > .convert { justify-self: start; }
+  .edit-row .count { flex: 1 1 8rem; }
   .edit-row .field.grow { flex-basis: 100%; }
+  #peopleRows .edit-row { padding: 0; }
   #peopleRows .edit-row .field.grow { flex-basis: 8rem; }
   #peopleRows .edit-row .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #peopleRows .edit-row .count { flex: 0 0 auto; }
-  .fold { border-bottom: 1px solid var(--rule); }
-  .fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-height: 56px; padding: 6px 0; cursor: pointer; list-style: none; }
+  .fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-height: 52px; padding: 6px 0; cursor: pointer; list-style: none; }
   .fold > summary::-webkit-details-marker { display: none; }
-  .fold > summary::after { content: "Upravit"; grid-column: 2; grid-row: 1 / span 2; color: var(--accent-ink); }
+  .fold > summary::after { content: "Upravit"; grid-column: 2; grid-row: 1 / span 2; color: var(--sun); }
   .fold[open] > summary::after { content: "Zavřít"; }
-  .fold b { overflow-wrap: anywhere; }
+  .fold b { font-weight: 400; overflow-wrap: anywhere; }
   .fold .meta { grid-column: 1; }
-  .fold .edit-row { border-bottom: 0; padding: 0 0 14px; }
-  .toast button { min-height: 44px; }
-  .toast { inset: auto 12px calc(148px + env(safe-area-inset-bottom)) 12px; translate: none; width: auto; max-width: none; }
+  .fold .edit-row { padding: 0 0 14px; }
+  /* Dialogy se vysouvají zdola, potvrzovací tlačítka jsou u palce */
+  dialog { width: 100%; max-width: none; margin: auto 0 0; max-height: calc(100dvh - 12px); border-radius: 12px 12px 0 0; }
+  .dlg { gap: 14px; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); }
+  dialog .dlg-foot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 1; margin-inline: -20px; padding: 10px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--paper); }
+  .stages { gap: 0 18px; }
+  .toast { inset: auto 12px calc(8px + var(--phone-bar)) 12px; translate: none; width: auto; max-width: none; }
 }
-@media (hover: none) { .keys { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .fresh .mark { animation: none; }
+  .act .mark { transition: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-@media (pointer: coarse) and (min-width: 951px) { .name { min-height: 44px; } }
-/* Nejužší telefony: název přes celou visačku, akce pod ním */
-@media (max-width: 360px) {
-  .row.gift { grid-template-areas: "mark name name name" "mark price link act"; }
-}
-/* Telefon na šířku: lišta v jednom řádku, spodní pruh nízký */
+/* Telefon na šířku: hledání a události v jednom řádku, nízká lišta */
 @media (max-height: 480px) and (min-width: 561px) and (max-width: 950px) {
-  html { scroll-padding-bottom: 72px; }
-  .side { display: flex; flex-direction: row; align-items: center; padding-top: 6px; }
-  .side-head { flex: 1 1 15rem; padding-bottom: 6px; }
-  .events { flex: 2 1 0; min-width: 0; padding: 0 12px 6px 0; scrollbar-width: none; }
-  .side-foot { padding-block: 2px calc(2px + env(safe-area-inset-bottom)); }
-  .side-foot .nav-item { flex-direction: row; gap: 8px; min-height: 44px; padding-block: 2px; }
-  main { padding-top: 4px; }
-  .fab { left: calc(50% - 24px); bottom: calc(58px + env(safe-area-inset-bottom)); width: 48px; height: 48px; }
-  .toast { bottom: calc(60px + env(safe-area-inset-bottom)); }
+  :root { --phone-bar: calc(44px + env(safe-area-inset-bottom)); }
+  .side { display: flex; flex-direction: row; align-items: center; gap: 24px; }
+  .side-head { flex: 0 1 11rem; }
+  .events { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; }
+  .side-foot .nav-item { min-height: 44px; }
 }
-@media (forced-colors: active) { .nav-item[aria-current], .stages label:has(:checked) { border: 3px solid Highlight; } .disc { border: 3px solid CanvasText; } }
-/* ---------- Visačky ---------- */
-/* Obsah leží na vínovém podkladu; co se čte, je na papírové visačce nebo archu */
-body { background: var(--canvas); }
-html { scrollbar-color: #a8677d var(--canvas); }
-.content { --paper: var(--canvas); --soft: rgb(255 255 255 / .12); --ink: #fff; --muted: #ecd2da; --hair: rgb(255 255 255 / .3); --rule: rgb(255 255 255 / .2);
-  --action: var(--sun); --on-action: #2a0c16; --accent-ink: var(--sun); --fire-ink: #ffc2a3; --field: #dcb3c0; color: var(--ink); }
-.content .rows > .row.gift, .content .rows > .row.idea-row, #viewManage .sect, #viewData .block, .content .alerts p, .content .confirm {
-  --paper: light-dark(#ffffff, #2d2025); --soft: light-dark(#f5f1f2, #3a2b31); --ink: light-dark(#23101a, #f6eff1); --muted: light-dark(#5c4a52, #c4b3b9);
-  --hair: light-dark(#cdc4c7, #55434a); --rule: light-dark(#ebe4e6, #44343a); --action: light-dark(#6e1e3a, #b0446a); --on-action: #fff;
-  --accent-ink: light-dark(#6e1e3a, #f5b4c6); --fire-ink: light-dark(#a83a08, #ffa57d); --field: light-dark(#827579, #a0929a);
-  background: var(--paper); color: var(--ink); }
-#viewManage .sect, #viewData .block { border-radius: 20px; padding: 20px clamp(14px, 2.4vw, 28px) 24px; }
-#viewManage .sect { margin-top: 28px; }
-#viewData .block { margin-top: 24px; }
-
-/* Visačka: seříznuté rohy */
-.content .rows > .row.gift, .content .rows > .row.idea-row { position: relative; margin-top: 12px; padding: 12px 16px 12px 30px; border: 0; border-radius: 0 14px 14px 0;
-  clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); box-shadow: none; }
-.content .rows > .row:nth-child(even) { --paper: light-dark(#fbefd8, #38282c); --soft: light-dark(#f4e2bf, #47343a); }
-.stamp { margin-top: 2px; padding: 1px 10px; border: 2.5px solid var(--fire-ink); border-radius: 6px; color: var(--fire-ink); font: 700 var(--t-small)/1.4 var(--font-head); letter-spacing: .06em; rotate: -5deg; }
-@media (prefers-reduced-motion: no-preference) {
-  .content .rows > .row.gift, .content .rows > .row.idea-row { transition: translate .18s cubic-bezier(.2, 1.6, .4, 1); }
-  .row.fresh .stamp { animation: razitko .4s cubic-bezier(.2, 1.4, .4, 1) .15s backwards; }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .content .rows > .row.gift:hover, .content .rows > .row.idea-row:hover { translate: 6px 0; } }
-.gift .stamp + .meta { margin-top: 4px; }
-@keyframes razitko { from { opacity: 0; scale: 2.4; rotate: -18deg; } }
-
-/* Proužek: kolik už je koupeno */
-.progress { display: grid; gap: 6px; width: min(100%, 26rem); margin-top: 6px; }
-.progress .bar { display: flex; gap: 4px; height: 16px; }
-.progress .bar i { flex: 1; min-width: 0; border-radius: 99px; background: rgb(255 255 255 / .22); }
-.progress .bar i.on { background: var(--sun); }
-.progress p { font: 700 var(--t-head)/1.2 var(--font-head); }
-
-.disc { box-shadow: 0 0 0 5px var(--sun); rotate: -6deg; margin-left: 5px; }
-.disc b { line-height: .95; }
-.disc.done { background: var(--sun); color: #2a0c16; }
-.disc.later { background: #fff; color: #2a0c16; }
-.disc.gone { background: transparent; box-shadow: none; }
-.fab { background: var(--sun); color: #2a0c16; }
-.confetti { position: fixed; z-index: 70; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; }
-@media (max-width: 760px), (max-height: 480px) and (min-width: 561px) and (max-width: 950px) {
-  .content .rows > .row.gift, .content .rows > .row.idea-row { margin-top: 8px; padding: 7px 12px 7px 20px; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
-  .content .rows > .row.idea-row { padding-bottom: 0; }
-  .progress { gap: 4px; margin-top: 4px; }
-  .progress .bar { height: 10px; }
-  .progress p { font-size: var(--t-body); }
-  .disc { box-shadow: 0 0 0 4px var(--sun); }
-  .disc.gone { box-shadow: none; }
-}
-@media (forced-colors: active) { .content .rows > .row { border: 1px solid CanvasText; clip-path: none; } }
+@media (forced-colors: active) { .check input { appearance: auto; } .nav-item[aria-current], .stages label:has(:checked) { outline: 2px solid Highlight; } }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-napad" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" stroke-width="3"/></symbol>
-  <symbol id="i-koupeno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/></symbol>
-  <symbol id="i-predano" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9C9 9 7.500 7.500 8 6c.7-2 3.500-1 4 3 .5-4 3.300-5 4-3 .5 1.500-1 3-4 3Z"/></symbol>
-  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9c.9.7 1.5 1.5 1.5 2.6h4c0-1.1.6-1.9 1.5-2.6A6 6 0 0 0 12 3ZM10 20h4"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></symbol>
-  <symbol id="i-data" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-napad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
+  <symbol id="i-koupeno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></symbol>
+  <symbol id="i-predano" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v6H5V6h6"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 
-<button type="button" class="btn solid skip" id="skipMain">Přeskočit na obsah</button>
+<button type="button" class="btn skip" id="skipMain">Přeskočit na obsah</button>
 
 <div class="app">
   <nav class="side" aria-label="Hlavní navigace">
     <div class="side-head">
       <p class="brand">Dárky</p>
-      <div class="find">
-        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="q" type="search" autocomplete="off" aria-label="Hledat v dárcích a nápadech" placeholder="Hledat" title="Zkratka: /">
-      </div>
+      <input id="q" type="search" autocomplete="off" aria-label="Hledat v dárcích a nápadech" placeholder="Hledat" title="Zkratka: /">
     </div>
     <div class="events" id="navEvents"></div>
     <div class="side-foot" id="navFoot"></div>
@@ -506,7 +350,7 @@ html { scrollbar-color: #a8677d var(--canvas); }
         <div class="page-head">
           <h1 class="title" id="ideasTitle" tabindex="-1">Nápady</h1>
           <div class="hero-acts">
-            <button type="button" class="btn blue fab-twin" id="addIdea" data-fk="add-idea" title="Zkratka: I"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nový nápad</button>
+            <button type="button" class="btn blue fab-twin" id="addIdea" data-fk="add-idea" title="Zkratka: I">Nový nápad</button>
             <button type="button" class="btn" id="photoIdea" data-fk="photo-idea">Z fotky</button>
           </div>
         </div>
@@ -563,7 +407,7 @@ html { scrollbar-color: #a8677d var(--canvas); }
           </details>
           <div class="hero-acts" id="syncOn" hidden>
             <button type="button" class="btn" id="syncNow">Synchronizovat teď</button>
-            <button type="button" class="btn quiet" id="syncOff">Odpojit toto zařízení</button>
+            <button type="button" class="btn" id="syncOff">Odpojit toto zařízení</button>
           </div>
           <p class="hint" id="syncNote" aria-live="polite"></p>
           <p class="hint warn" id="syncErr" aria-live="polite"></p>
@@ -600,7 +444,7 @@ html { scrollbar-color: #a8677d var(--canvas); }
   </div>
 </div>
 
-<button type="button" class="fab" id="fab" aria-label="Přidat dárek" hidden><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+<button type="button" class="fab" id="fab" aria-label="Přidat dárek" hidden>Přidat</button>
 <div id="toast" class="toast" popover="manual"></div>
 <div id="sr" class="sr-only" aria-live="polite"></div>
 
@@ -745,7 +589,6 @@ const money = new Intl.NumberFormat('cs-CZ', { style: 'currency', currency: 'CZK
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CZK = 'CZK';
 const NONE = 'none';
-const SOON_DAYS = 30; // rumělkový odpočet jen pro blízké termíny
 const DEFAULT_CURRENCIES = ['EUR', 'USD', 'GBP', 'PLN', 'CHF'];
 const kc = v => money.format(v);
 const curFormats = {};
@@ -1028,9 +871,10 @@ function eventItem(e) {
   const sub = past ? (toBuy ? 'po termínu · koupit ' + toBuy : toGive ? 'po termínu · předat ' + toGive : shortDate(e.date))
     : !list.length ? 'zatím nic' : toBuy ? 'koupit ' + toBuy : 'vše koupeno';
   const num = days == null ? null : days === 0 ? el('span', { class: 'nav-days', textContent: 'dnes' })
-    : el('span', { class: 'nav-days' }, String(days), el('small', { textContent: dayWord(days) }));
-  const b = el('button', { type: 'button', class: 'nav-item', dataset: { fk: 'ev-' + e.id }, on: { click: () => selectEvent(e.id) } },
-    el('span', { class: 'nav-name', textContent: e.name }), el('span', { class: 'nav-sub', textContent: (lockedPerson(e) ? lockedPerson(e).name + ' · ' : '') + sub }), num);
+    : el('span', { class: 'nav-days' }, days + ' ' + dayWord(days));
+  const who = lockedPerson(e);
+  const b = el('button', { type: 'button', class: 'nav-item' + (toBuy || past && toGive ? ' todo' : ''), dataset: { fk: 'ev-' + e.id }, on: { click: () => selectEvent(e.id) } },
+    el('span', { class: 'nav-name', textContent: e.name }), el('span', { class: 'nav-sub' }, who ? el('span', { class: 'nav-who', textContent: who.name + ' · ' }) : null, sub), num);
   if (!ui.page && !ui.q && ui.fe === e.id) b.setAttribute('aria-current', 'page');
   return b;
 }
@@ -1059,7 +903,7 @@ function renderNav() {
     if (!ui.page && !ui.q && ui.fe === NONE) b.setAttribute('aria-current', 'page');
     kids.push(b);
   }
-  kids.push(el('button', { type: 'button', class: 'nav-add', dataset: { fk: 'nav-add' }, on: { click: () => { goPage('manage'); $('neName').focus(); } } }, icon('plus'), 'Přidat událost'));
+  kids.push(el('button', { type: 'button', class: 'nav-add', dataset: { fk: 'nav-add' }, on: { click: () => { goPage('manage'); $('neName').focus(); } } }, 'Přidat událost'));
   const past = donePast();
   if (past.length) {
     const d = el('details', { class: 'past' }, el('summary', { textContent: 'Proběhlé (' + past.length + ')', on: { click: () => { pastOpen = !d.open; } } }), ...past.map(eventItem));
@@ -1073,19 +917,19 @@ function renderNav() {
   /* Upomínka dává smysl, až je co ztratit */
   const items = state.gifts.length + state.ideas.length;
   const stale = meta.lastExport ? items > 0 && Date.now() - meta.lastExport > 14 * 864e5 : items >= 5;
-  const foot = (page, ic, name, count, sub, short) => {
+  const foot = (page, name, count, sub, short) => {
     const b = el('button', { type: 'button', class: 'nav-item' + (page === 'data' && stale ? ' stale' : ''), dataset: { fk: 'page-' + page }, on: { click: () => goPage(page) } },
-      icon(ic), el('span', { class: 'nav-name' }, short ? [el('span', { class: 'long', textContent: name }), el('span', { class: 'short', textContent: short })] : name), count ? el('span', { class: 'nav-count', textContent: String(count) }) : null,
-      sub ? el('span', { class: 'nav-sub' }, el('span', { class: 'wide', textContent: sub[0] }), sub[1]) : null);
+      el('span', { class: 'nav-name' }, short ? [el('span', { class: 'long', textContent: name }), el('span', { class: 'short', textContent: short })] : name), count ? el('span', { class: 'nav-count', textContent: String(count) }) : null,
+      sub ? el('span', { class: 'nav-sub', textContent: sub }) : null);
     if (ui.page === page && (page || !ui.q)) b.setAttribute('aria-current', 'page');
     return b;
   };
-  const home = foot('', 'gift', 'Dárky');
+  const home = foot('', 'Dárky');
   home.classList.add('narrow-only');
   $('navFoot').replaceChildren(home,
-    foot('ideas', 'bulb', 'Nápady', state.ideas.length),
-    foot('manage', 'users', 'Lidé a události', 0, null, 'Lidé'),
-    foot('data', 'data', 'Záloha a kurzy', 0, stale ? ['Je čas ', 'zálohovat'] : null, 'Záloha'));
+    foot('ideas', 'Nápady', state.ideas.length),
+    foot('manage', 'Lidé a události', 0, null, 'Lidé'),
+    foot('data', 'Záloha a kurzy', 0, stale ? 'Je čas zálohovat' : null, 'Záloha'));
   /* Na telefonu tlačítko pro přidání na dosah palce: dárek u událostí, nápad na stránce Nápady */
   const fab = $('fab'), onIdeas = ui.page === 'ideas';
   fab.hidden = !(onIdeas || (!ui.page && (!!ui.q || ui.fe === NONE || !!eventById(ui.fe))));
@@ -1108,18 +952,17 @@ function giftMeta(g, p, s, e, withEvent, grouped) {
   const parts = [lockedHere ? '' : p.name, withEvent ? (e ? e.name : 'bez události') : '', g.note].filter(Boolean);
   return el('span', { class: 'meta', title: g.note || null }, el('span', { class: 'sr-only', textContent: s.name + ', pro ' + (lockedHere ? p.name + ' ' : '') }), parts.join(' · '));
 }
+/* Kroužek vlevo je stav i tlačítko: klepnutí dárek posune dál, u předaného vrátí */
 function giftRow(g, withEvent, grouped) {
   const url = safeUrl(g.link), s = statusOf(g.status), p = person(g.personId), e = eventById(g.eventId);
+  const move = s.next || 'Zrušit předání', to = s.next ? STATUSES[STATUSES.indexOf(s) + 1].id : 'koupeno';
   const row = el('li', { class: 'row gift st-' + g.status + (g.id === freshId ? ' fresh' : ''), dataset: { id: g.id } },
-    mark(g.status),
+    el('button', { type: 'button', class: 'act', title: move, dataset: { fk: 'a-' + g.id }, aria: { label: move + ': ' + g.name }, on: { click: () => stageClick(g.id, to) } }, mark(g.status)),
     el('div', { class: 'what' },
       el('button', { type: 'button', class: 'name', textContent: g.name, dataset: { fk: 'g-' + g.id }, on: { click: () => openGift(g) } }),
-      g.status === 'predano' ? el('span', { class: 'stamp', textContent: 'PŘEDÁNO', aria: { hidden: 'true' } }) : null,
       giftMeta(g, p, s, e, withEvent, grouped)),
     priceCell(g),
-    url ? el('a', { class: 'round', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Otevřít odkaz', aria: { label: 'Otevřít odkaz: ' + g.name } }, icon('link')) : null,
-    s.next ? el('button', { type: 'button', class: 'btn quiet act', textContent: s.next, dataset: { fk: 'a-' + g.id }, aria: { label: s.next + ': ' + g.name }, on: { click: () => stageClick(g.id, STATUSES[STATUSES.indexOf(s) + 1].id) } })
-      : el('button', { type: 'button', class: 'btn quiet act undo-act', textContent: 'Zrušit předání', dataset: { fk: 'a-' + g.id }, aria: { label: 'Zrušit předání: ' + g.name }, on: { click: () => stageClick(g.id, 'koupeno') } }));
+    url ? el('a', { class: 'round', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Otevřít odkaz', aria: { label: 'Otevřít odkaz: ' + g.name } }, icon('link')) : null);
   row.style.viewTransitionName = vtName(g.id);
   return row;
 }
@@ -1147,7 +990,7 @@ function personSections(list) {
   }).sort((a, b) => !a.buy - !b.buy || a.name.localeCompare(b.name, 'cs'));
   const open = groups.filter(p => p.buy || p.give), done = groups.filter(p => !p.buy && !p.give);
   const out = open.map(p => el('section', { class: 'sect' },
-    el('div', { class: 'sect-head' }, el('h2', { textContent: p.name }), el('span', { class: 'n', textContent: [p.buy ? 'koupit ' + p.buy : '', p.give ? 'předat ' + p.give : ''].filter(Boolean).join(', ') })),
+    el('div', { class: 'sect-head' }, el('h2', { textContent: p.name }), el('span', { class: 'sr-only', textContent: [p.buy ? 'koupit ' + p.buy : '', p.give ? 'předat ' + p.give : ''].filter(Boolean).join(', ') })),
     pastLine(p.id) ? el('p', { class: 'hint past-line', textContent: pastLine(p.id) }) : null,
     el('ul', { class: 'rows' }, p.items.map(g => giftRow(g, false, true)))));
   if (done.length) {
@@ -1160,16 +1003,7 @@ function personSections(list) {
   }
   return out;
 }
-/* Dílek za každý dárek; u dlouhých seznamů nanejvýš 20 dílků */
-function progress(done, all, toGive) {
-  const n = Math.min(all, 20), on = Math.floor(done / all * n);
-  /* „ze tří, čtyř, šesti, sedmi…“, jinak „z“ – řídí se celkovým počtem */
-  const ze = [2, 3, 4, 6, 7, 13, 14, 16, 17].includes(all) || (all >= 30 && all < 50) || (all >= 60 && all < 80) || (all >= 100 && all < 200);
-  return el('div', { class: 'progress' },
-    el('div', { class: 'bar', aria: { hidden: 'true' } }, ...Array.from({ length: n }, (_, i) => el('i', { class: i < on ? 'on' : '' }))),
-    el('p', { textContent: done + (ze ? ' ze ' : ' z ') + all + ' koupeno' + (toGive ? ', předat ' + toGive : '') }));
-}
-const addGiftBtn = (label = 'Přidat dárek', cls = 'btn blue') => el('button', { type: 'button', class: cls + (cls === 'btn blue' ? ' fab-twin' : ''), dataset: { fk: 'add-gift' }, title: 'Zkratka: N', on: { click: () => openGift(null) } }, icon('plus'), label);
+const addGiftBtn = (label = 'Přidat dárek', cls = 'btn blue') => el('button', { type: 'button', class: cls + (cls === 'btn blue' ? ' fab-twin' : ''), dataset: { fk: 'add-gift' }, title: 'Zkratka: N', on: { click: () => openGift(null) } }, label);
 function renderGifts() {
   const box = $('viewGifts');
   const q = fold(ui.q.trim());
@@ -1190,38 +1024,35 @@ function renderGifts() {
     box.replaceChildren(el('div', { class: 'page-head' },
       el('h1', { class: 'title', tabIndex: -1, textContent: state.ideas.length ? 'Přidej událost' : 'Začni nápadem' }),
       el('div', { class: 'hero-acts' },
-        state.ideas.length ? null : el('button', { type: 'button', class: 'btn blue', dataset: { fk: 'add-idea' }, title: 'Zkratka: I', on: { click: () => openIdea(null) } }, icon('plus'), 'Nový nápad'),
+        state.ideas.length ? null : el('button', { type: 'button', class: 'btn blue', dataset: { fk: 'add-idea' }, title: 'Zkratka: I', on: { click: () => openIdea(null) } }, 'Nový nápad'),
         el('button', { type: 'button', class: state.ideas.length ? 'btn blue' : 'btn', textContent: 'Přidat událost', on: { click: () => { goPage('manage'); $('neName').focus(); } } }),
         state.ideas.length ? el('button', { type: 'button', class: 'btn', textContent: 'Zobrazit nápady', on: { click: () => goPage('ideas') } }) : null)));
     return;
   }
   const list = giftsOf(ui.fe), toBuy = list.filter(g => !isBought(g)).length, toGive = list.filter(g => g.status === 'koupeno').length;
   const past = !!e && isPast(e.date), who = lockedPerson(e);
-  let disc = null;
+  let due = null;
   if (e && e.date) {
     const n = daysUntil(e.date);
-    disc = past ? el('div', { class: 'disc gone', aria: { hidden: 'true' } }, el('b', { class: 'word', textContent: shortDate(e.date).replace(/ \d{4}$/, '') }), el('span', { textContent: 'proběhlo' }))
-      : el('div', { class: 'disc' + (list.length && !toBuy ? ' done' : n > SOON_DAYS ? ' later' : ''), aria: { hidden: 'true' } },
-        n === 0 ? el('b', { class: 'word', textContent: 'dnes' }) : [el('b', { textContent: String(n) }), el('span', { textContent: dayWord(n) })]);
+    due = el('p', { class: 'due' + (past ? ' gone' : ''), textContent: past ? 'proběhlo' : n === 0 ? 'dnes' : 'za ' + n + ' ' + dayWord(n) });
   }
   /* Úvodní věta jen tehdy, když to neříkají samy sekce pod ní */
   const late = [toBuy ? 'koupit ' + toBuy : '', toGive ? 'předat ' + toGive : ''].filter(Boolean).join(', ');
   const byPerson = new Set(list.map(g => g.personId)).size > 1;
   const buyText = !list.length ? 'Zatím žádný dárek.' : past ? (late ? 'Po termínu zbývá: ' + late + '.' : gifts(list.length) + ', všechno předané.')
     : toBuy ? '' : toGive ? '' : 'Hotovo, všechno je předané.';
-  const when = e && e.date ? longDate(e.date) + (past ? '' : daysUntil(e.date) === 0 ? ', to je dnes' : '') : '';
-  const head = el('div', { class: 'hero' }, disc,
-    el('div', { class: 'hero-text' },
-      el('h1', { class: 'title', tabIndex: -1, textContent: e ? e.name : 'Bez události' }),
-      when ? el('p', { class: 'when' }, when.charAt(0).toUpperCase() + when.slice(1), !past && daysUntil(e.date) > 0 ? el('span', { class: 'sr-only', textContent: ', zbývá ' + daysUntil(e.date) + ' ' + dayWord(daysUntil(e.date)) }) : null) : null,
-      who ? el('p', {}, 'Jen pro osobu: ', el('b', { textContent: who.name })) : null,
-      who && pastLine(who.id) ? el('p', { class: 'hint', textContent: pastLine(who.id) }) : null,
-      buyText ? el('p', { class: 'lead', textContent: buyText }) : null,
-      list.length && !past ? progress(list.length - toBuy, list.length, toGive) : null,
-      el('div', { class: 'hero-acts' + (past ? '' : ' wide-only') }, addGiftBtn(),
-        past && e.yearly ? el('button', { type: 'button', class: 'btn', textContent: 'Posunout na rok ' + nextDate(e.date).slice(0, 4), dataset: { fk: 'roll' }, on: { click: () => rollNow(e) } }) : null,
-        past ? el('button', { type: 'button', class: e.yearly ? 'btn quiet' : 'btn', textContent: 'Hotovo, smazat událost', dataset: { fk: 'finish' }, on: { click: ev => askFinish(e, ev.currentTarget.closest('.hero'), ev.currentTarget, false) } })
-          : el('button', { type: 'button', class: 'btn quiet', textContent: 'Nový nápad', title: 'Zkratka: I', dataset: { fk: 'add-idea' }, on: { click: () => openIdea(null) } }))));
+  const when = e && e.date ? longDate(e.date) : '';
+  const head = el('div', { class: 'hero' },
+    el('h1', { class: 'title', tabIndex: -1, textContent: e ? e.name : 'Bez události' }),
+    due,
+    when ? el('p', { class: 'when', textContent: when.charAt(0).toUpperCase() + when.slice(1) }) : null,
+    who ? el('p', {}, 'Jen pro osobu: ', el('b', { textContent: who.name })) : null,
+    who && pastLine(who.id) ? el('p', { class: 'hint', textContent: pastLine(who.id) }) : null,
+    buyText ? el('p', { class: 'lead', textContent: buyText }) : null,
+    el('div', { class: 'hero-acts' + (past ? '' : ' wide-only') }, addGiftBtn(),
+      past && e.yearly ? el('button', { type: 'button', class: 'btn', textContent: 'Posunout na rok ' + nextDate(e.date).slice(0, 4), dataset: { fk: 'roll' }, on: { click: () => rollNow(e) } }) : null,
+      past ? el('button', { type: 'button', class: 'btn', textContent: 'Hotovo, smazat událost', dataset: { fk: 'finish' }, on: { click: ev => askFinish(e, ev.currentTarget.closest('.hero'), ev.currentTarget, false) } })
+        : el('button', { type: 'button', class: 'btn', textContent: 'Nový nápad', title: 'Zkratka: I', dataset: { fk: 'add-idea' }, on: { click: () => openIdea(null) } })));
   const body = list.length ? (byPerson ? personSections(list) : sections(list, false, past).filter(Boolean))
     : state.ideas.length ? [el('div', { class: 'empty' }, el('button', { type: 'button', class: 'btn', textContent: 'Vybrat z nápadů (' + state.ideas.length + ')', on: { click: () => goPage('ideas') } }))] : [];
   box.replaceChildren(head, ...body);
@@ -1319,12 +1150,11 @@ function ideaPrice(i) {
 function ideaRow(i) {
   const url = safeUrl(i.link);
   return el('li', { class: 'row idea-row', dataset: { id: i.id } },
-    icon('bulb', 'ic mark'),
     el('div', { class: 'what' },
       el('button', { type: 'button', class: 'name', textContent: i.text, title: 'Upravit nápad', dataset: { fk: 'i-' + i.id }, on: { click: () => openIdea(i.id) } }),
       i.note ? el('span', { class: 'note', textContent: i.note }) : null),
     ideaPrice(i),
-    el('button', { type: 'button', class: 'btn quiet convert', textContent: 'Zařadit jako dárek', dataset: { fk: 'ic-' + i.id }, aria: { label: 'Zařadit jako dárek: ' + i.text }, on: { click: () => convertIdea(i.id) } }),
+    el('button', { type: 'button', class: 'btn convert', textContent: 'Zařadit jako dárek', dataset: { fk: 'ic-' + i.id }, aria: { label: 'Zařadit jako dárek: ' + i.text }, on: { click: () => convertIdea(i.id) } }),
     url ? el('a', { class: 'round', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Otevřít odkaz', aria: { label: 'Otevřít odkaz: ' + i.text } }, icon('link')) : null,
     roundBtn('trash', 'Smazat nápad: ' + i.text, () => deleteIdea(i.id), 'danger del', 'it-' + i.id));
 }
@@ -1731,7 +1561,6 @@ function render() {
   renderAlerts();
   renderNav();
   document.body.classList.toggle('subpage', !!ui.page);
-  $('fab').classList.remove('away');
   $('viewGifts').hidden = !!ui.page;
   $('viewIdeas').hidden = ui.page !== 'ideas';
   $('viewManage').hidden = ui.page !== 'manage';
@@ -1810,19 +1639,6 @@ function rateToStore(prev, next) {
 }
 /* Po kliknutí se pod kurzor posune další řádek, proto se rychlý druhý klik ignoruje */
 let lastMoveAt = -1000;
-/* Oslava po koupení nebo předání; když je koupené všechno u události, pořádná */
-function confetti(x, y, count) {
-  if (reduceMotion()) return;
-  const colors = ['#e8461e', '#f3d9a4', '#7fc4a8', '#ffffff', '#f08aa8'];
-  for (let i = 0; i < count; i++) {
-    const c = el('span', { class: 'confetti', aria: { hidden: 'true' } });
-    c.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + colors[i % colors.length];
-    document.body.append(c);
-    const dx = (Math.random() - .5) * (count > 60 ? 620 : 300), up = -60 - Math.random() * 180, turn = 360 + Math.random() * 540;
-    c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .7}px,${up}px) rotate(${turn / 2}deg)`, opacity: 1, offset: .35 },
-      { transform: `translate(${dx}px,${up + 380}px) rotate(${turn}deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.5,1)' }).onfinish = () => c.remove();
-  }
-}
 function stageClick(id, status) {
   if (performance.now() - lastMoveAt < 450) return;
   lastMoveAt = performance.now();
@@ -1835,13 +1651,7 @@ function moveGift(id, status) {
   const li = document.querySelector(`#viewGifts li.gift[data-id="${CSS.escape(id)}"]`);
   const near = li && (li.nextElementSibling || li.previousElementSibling);
   const prev = { status: g.status, currency: g.currency, price: g.price, rateUsed: g.rateUsed };
-  const forward = STATUSES.findIndex(x => x.id === status) > STATUSES.findIndex(x => x.id === prev.status);
-  const spot = li?.querySelector('.act')?.getBoundingClientRect();
   g.status = status;
-  if (forward && spot) {
-    const all = prev.status === 'napad' && g.eventId && giftsOf(g.eventId).every(isBought);
-    confetti(spot.left + spot.width / 2, spot.top + spot.height / 2, all ? 110 : 32);
-  }
   g.rateUsed = rateToStore(prev, g);
   save();
   freshId = id;
@@ -2228,13 +2038,6 @@ function restorePhoto() {
 $('photoDlg').addEventListener('close', () => { try { localStorage.removeItem(PHOTO_KEY); } catch (e) { /* nic */ } });
 $('pAnswer').addEventListener('input', () => { keepPhoto(); photoStep(); });
 $('photoIdea').addEventListener('click', () => openPhoto());
-let lastY = 0;
-window.addEventListener('scroll', () => {
-  const y = window.scrollY;
-  if (Math.abs(y - lastY) < 8) return;
-  $('fab').classList.toggle('away', y > lastY && y > 80 && y + window.innerHeight < document.documentElement.scrollHeight - 8);
-  lastY = y;
-}, { passive: true });
 $('fab').addEventListener('click', () => { if (ui.page === 'ideas') openIdea(null); else openGift(null); });
 /* Odkaz otevře chat sám; zadání se kopíruje hned při klepnutí, dřív než appka ztratí fokus */
 $('pCopy').addEventListener('click', () => {
