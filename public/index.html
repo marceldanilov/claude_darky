@@ -86,12 +86,18 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; }
 .app { padding: 0 64px; }
 .side { display: flex; align-items: baseline; gap: 8px 34px; padding-top: 44px; }
 .brand { display: none; }
-.side-head { order: 3; flex: 0 0 8rem; }
+.side-head { flex: 0 0 8rem; }
 .events { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 30px; }
 .side-foot { display: flex; gap: 30px; }
+/* Víc událostí dostane celou šířku, stránky a hledání jsou pod nimi */
+@media (min-width: 1100px) {
+  .side.many { flex-wrap: wrap; }
+  .side.many .events { flex-basis: 100%; }
+  .side.many .side-head { margin-left: auto; }
+}
 .nav-item { position: relative; display: flex; align-items: baseline; gap: 6px; min-height: 44px; padding: 9px 0; text-align: left; background: transparent; border: 0; line-height: 1.4; color: var(--muted); }
 .nav-item:hover .nav-name, .nav-add:hover, .past summary:hover { text-decoration: underline; text-underline-offset: 4px; }
-.nav-name { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-name { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-sub, .nav-count { font-size: var(--t-small); white-space: nowrap; }
 .nav-item[aria-current] .nav-name { color: var(--ink); font-weight: 600; }
 /* V pruhu stačí název; stav jen tam, kde je co dělat */
@@ -152,7 +158,8 @@ main:focus, .title:focus { outline: none; }
 .what { grid-area: name; min-width: 0; display: grid; justify-items: start; padding: 6px 0; }
 .name { background: none; border: 0; padding: 0; text-align: left; overflow-wrap: anywhere; }
 .name:hover { text-decoration: underline; text-underline-offset: 4px; }
-.st-predano .name { color: var(--muted); }
+/* Dokud zbývá koupit, ustoupí koupené do pozadí */
+.st-predano .name, .to-buy .st-koupeno .name { color: var(--muted); }
 .meta, .note { max-width: 100%; color: var(--muted); font-size: var(--t-small); overflow-wrap: anywhere; }
 .meta { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .price { grid-area: price; text-align: right; color: var(--muted); }
@@ -172,7 +179,6 @@ main:focus, .title:focus { outline: none; }
 .add { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; padding: 12px 0 20px; }
 .add .field { flex: 1 1 11rem; max-width: 26rem; }
 .edit-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; padding: 8px 0; }
-.edit-row input:not([type="radio"]):not(:hover):not(:focus), .edit-row select:not(:hover):not(:focus) { border-color: color-mix(in srgb, var(--field) 35%, transparent); }
 .col-head { display: none; }
 .sub-head { margin: 28px 0 0; font-size: var(--t-body); }
 .edit-row .field { flex: 1 1 8rem; }
@@ -256,31 +262,38 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
   :root { --name-w: 15rem; --t-title: 3.5rem; }
   .app { padding: 0 44px; }
   .side { flex-wrap: wrap; }
-  .events { flex-basis: 100%; order: 4; }
+  .events { flex-basis: 100%; }
   .side-head { margin-left: auto; }
 }
 /* Telefon; druhá podmínka je telefon na šířku */
 @media (max-width: 760px), (max-height: 480px) and (min-width: 561px) and (max-width: 950px) {
-  :root { --t-small: .9375rem; --t-body: 1.0625rem; --t-head: 1.25rem; --t-title: 2.75rem; --name-w: 18rem; --rim-out: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); --rim-w: 3px; --rim-gap: 3px; --rim-r: 28px; --pad-l: calc(26px + env(safe-area-inset-left)); --pad-r: calc(26px + env(safe-area-inset-right)); }
+  /* --t-bar: při zvětšeném textu se pět názvů musí vejít vedle sebe */
+  :root { --t-small: .9375rem; --t-bar: min(var(--t-small), 4.7vw); --t-body: 1.0625rem; --t-head: 1.25rem; --t-title: 2.75rem; --name-w: 18rem; --rim-out: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); --rim-w: 3px; --rim-gap: 3px; --rim-r: 28px; --pad-l: calc(26px + env(safe-area-inset-left)); --pad-r: calc(26px + env(safe-area-inset-right)); }
   /* Pod 16 px by iPhone při psaní přiblížil stránku */
   input, select, textarea, .steps textarea { font-size: max(16px, 1rem); }
   html { scroll-padding: 24px 0 84px; }
   .app { display: block; padding: 0; }
-  .side { display: block; padding: calc(18px + env(safe-area-inset-top)) var(--pad-r) 0 var(--pad-l); }
-  .events { flex-wrap: nowrap; gap: 22px; margin-inline: -13px; padding: 4px 13px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  /* Hledání je na telefonu nahoře, reading-flow podle toho srovná i pořadí klávesou Tab */
+  .side { flex-flow: column nowrap; align-items: stretch; gap: 0; reading-flow: flex-visual; padding: calc(18px + env(safe-area-inset-top)) var(--pad-r) 0 var(--pad-l); }
+  /* Pruh ořezává, proto má rámeček výběru místo uvnitř položky */
+  .events { flex-wrap: nowrap; gap: 6px; margin-inline: -13px; padding: 4px 5px 0; scroll-padding-inline: 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .side-head { order: -1; flex: none; margin: 0; }
+  .events { flex: none; }
   .events > *, .events .past > * { flex: none; }
+  .events button, .events summary { padding-inline: 8px; }
+  .events :focus-visible { outline-offset: -2px; }
   .events .nav-name { max-width: 13rem; }
-  .events .past { flex-wrap: nowrap; gap: 22px; }
+  .events .past { flex-wrap: nowrap; gap: 6px; }
   body.subpage .events { display: none; }
   /* Spodní lišta: pět stejných míst, páté je Přidat */
   .side-foot { position: fixed; inset: auto 0 0 0; z-index: 10; gap: 0; background: var(--paper); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--phone-bar); padding: 0 var(--bar-r) max(10px, env(safe-area-inset-bottom)) var(--bar-l); --bar-l: calc(14px + env(safe-area-inset-left)); --bar-r: calc(14px + env(safe-area-inset-right)); }
   .side-foot::before { content: ""; position: absolute; inset: -20px 0 100%; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
   .side-foot .narrow-only { display: grid !important; }
-  .side-foot .nav-item { display: grid; grid-template-columns: auto; place-content: center; min-height: 48px; padding: 0; font-size: var(--t-small); text-align: center; }
+  .side-foot .nav-item { display: grid; grid-template-columns: auto; place-content: center; min-height: 48px; padding: 0; font-size: var(--t-bar); text-align: center; }
   .side-foot .nav-count, .nav-name .long { display: none; }
   .nav-name .short { display: inline !important; }
-  .fab { position: fixed; z-index: 11; right: calc(14px + env(safe-area-inset-right)); bottom: 0; display: block; width: calc((100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 5); height: var(--phone-bar); padding: 0 0 max(10px, env(safe-area-inset-bottom)); background: none; border: 0; color: var(--ink); font-size: var(--t-small); font-weight: 600; }
-  .fab-twin, .wide-only { display: none !important; }
+  .fab { position: fixed; z-index: 11; right: calc(14px + env(safe-area-inset-right)); bottom: 0; display: block; width: calc((100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 5); height: var(--phone-bar); padding: 0 0 max(10px, env(safe-area-inset-bottom)); background: none; border: 0; color: var(--ink); font-size: var(--t-bar); font-weight: 600; }
+  .fab-twin { display: none !important; }
   .content { padding: 0 var(--pad-r) calc(28px + var(--phone-bar)) var(--pad-l); }
   .with-gifts { display: block; }
   .with-gifts > .hero { position: static; }
@@ -331,9 +344,9 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
 /* Telefon na šířku: hledání a události v jednom řádku, nízká lišta */
 @media (max-height: 480px) and (min-width: 561px) and (max-width: 950px) {
   :root { --phone-bar: calc(54px + env(safe-area-inset-bottom)); }
-  .side { display: flex; align-items: center; gap: 24px; }
-  .side-head { order: 0; flex: 0 1 11rem; margin: 0; }
-  .events { order: 1; flex: 1 1 0; min-width: 0; margin: 0; padding: 0; }
+  .side { flex-direction: row; align-items: center; gap: 24px; }
+  .side-head { flex: 0 1 11rem; }
+  .events { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; }
   .side-foot .nav-item { min-height: 44px; }
 }
 @media (forced-colors: active) { .check input { appearance: auto; } .nav-item[aria-current], .stages label:has(:checked) { outline: 2px solid Highlight; } }
@@ -353,12 +366,12 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
 
 <div class="app">
   <nav class="side" aria-label="Hlavní navigace">
+    <div class="events" id="navEvents"></div>
+    <div class="side-foot" id="navFoot"></div>
     <div class="side-head">
       <p class="brand">Dárky</p>
       <input id="q" type="search" autocomplete="off" aria-label="Hledat v dárcích a nápadech" placeholder="Hledat" title="Zkratka: /">
     </div>
-    <div class="events" id="navEvents"></div>
-    <div class="side-foot" id="navFoot"></div>
   </nav>
 
   <div class="content">
@@ -882,7 +895,8 @@ function normalizeUi() {
 }
 
 /* ---------- Navigace ---------- */
-let pastOpen = false;
+let pastOpen = false, moreOpen = false;
+const NAV_MAX = 6;
 function eventItem(e) {
   const list = giftsOf(e.id), toBuy = list.filter(g => !isBought(g)).length;
   const past = isPast(e.date), days = e.date && !past ? daysUntil(e.date) : null;
@@ -894,6 +908,7 @@ function eventItem(e) {
   const who = lockedPerson(e);
   const b = el('button', { type: 'button', class: 'nav-item' + (toBuy || past && toGive ? ' todo' : ''), dataset: { fk: 'ev-' + e.id }, on: { click: () => selectEvent(e.id) } },
     el('span', { class: 'nav-name', textContent: e.name }), el('span', { class: 'nav-sub' }, who ? el('span', { class: 'nav-who', textContent: who.name + ' · ' }) : null, sub), num);
+  if (e.name.length > 24) b.title = e.name;
   if (!ui.page && !ui.q && ui.fe === e.id) b.setAttribute('aria-current', 'page');
   return b;
 }
@@ -903,18 +918,31 @@ function showCurrent(box) {
   const cur = box.querySelector('[aria-current]');
   if (!cur || !box.clientWidth || cur.dataset.fk === shownEvent) return;
   shownEvent = cur.dataset.fk;
+  reveal(box, cur);
+}
+function reveal(box, cur) {
   if (box.scrollWidth <= box.clientWidth) return;
   const a = cur.getBoundingClientRect(), b = box.getBoundingClientRect(), pad = 24;
   if (a.left < b.left + pad) box.scrollLeft += a.left - b.left - pad;
   else if (a.right > b.right - pad) box.scrollLeft += Math.min(a.right - b.right + pad, a.left - b.left - 12);
 }
+$('navEvents').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) reveal(e.currentTarget, e.target); });
 function renderNav() {
   const box = $('navEvents');
   const scroll = box.scrollLeft;
   /* Za nejbližší událostí to, co ještě zbývá koupit; prošlé s nepředanými nezapadnou na konec */
   const active = activeEvents();
   const buy = e => giftsOf(e.id).some(g => !isBought(g)), rest = active.slice(1), open = openPast();
-  const kids = [...active.slice(0, 1), ...open.filter(buy), ...rest.filter(buy), ...open.filter(e => !buy(e)), ...rest.filter(e => !buy(e))].map(eventItem);
+  const all = [...active.slice(0, 1), ...open.filter(buy), ...rest.filter(buy), ...open.filter(e => !buy(e)), ...rest.filter(e => !buy(e))];
+  /* Dlouhý seznam se složí; jednu nebo dvě navíc skrývat nemá smysl */
+  const cut = all.length > NAV_MAX + 2 ? NAV_MAX : all.length;
+  const isCur = e => !ui.page && e.id === ui.fe;
+  const kids = all.slice(0, cut).map(eventItem);
+  if (cut < all.length) {
+    const more = all.slice(cut), d = el('details', { class: 'past' }, el('summary', { dataset: { fk: 'nav-more' }, textContent: 'Další (' + more.length + ')', on: { click: () => { moreOpen = !d.open; } } }), ...more.map(eventItem));
+    d.open = moreOpen || more.some(isCur);
+    kids.push(d);
+  }
   const loose = looseGifts().length;
   if (loose) {
     const b = el('button', { type: 'button', class: 'nav-item', dataset: { fk: 'ev-none' }, on: { click: () => selectEvent(NONE) } },
@@ -926,10 +954,11 @@ function renderNav() {
   const past = donePast();
   if (past.length) {
     const d = el('details', { class: 'past' }, el('summary', { textContent: 'Proběhlé (' + past.length + ')', on: { click: () => { pastOpen = !d.open; } } }), ...past.map(eventItem));
-    d.open = pastOpen || (!ui.page && past.some(e => e.id === ui.fe));
+    d.open = pastOpen || past.some(isCur);
     kids.push(d);
   }
   box.replaceChildren(...kids);
+  box.parentElement.classList.toggle('many', all.length > 4);
   box.scrollLeft = scroll;
   showCurrent(box);
 
@@ -1001,13 +1030,22 @@ function sections(list, withEvent, openDone) {
 }
 /* Událost s dárky pro víc lidí se dělí po lidech: nejdřív komu chybí koupit, pak komu předat.
    Kdo má všechno předané, je sbalený dole v „Hotovo“. */
+/* Pořadí se určí při otevření události a do odchodu se nemění, aby řádky při odškrtávání neutíkaly pod prstem */
+let shown = null;
 function personSections(list) {
   const rank = g => STATUSES.findIndex(s => s.id === g.status);
   const groups = [...new Set(list.map(g => g.personId))].map(id => {
     const items = list.filter(g => g.personId === id).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'cs'));
     return { id, name: person(id).name, items, buy: items.filter(g => !isBought(g)).length, give: items.filter(g => g.status === 'koupeno').length };
   }).sort((a, b) => !a.buy - !b.buy || a.name.localeCompare(b.name, 'cs'));
-  const open = groups.filter(p => p.buy || p.give), done = groups.filter(p => !p.buy && !p.give);
+  if (shown && shown.fe === ui.fe) {
+    const at = (ids, id) => { const i = ids.indexOf(id); return i < 0 ? ids.length : i; };
+    groups.sort((a, b) => at(shown.people, a.id) - at(shown.people, b.id));
+    groups.forEach(p => p.items.sort((a, b) => at(shown.gifts, a.id) - at(shown.gifts, b.id)));
+  }
+  const isOpen = p => p.buy || p.give || (shown?.fe === ui.fe && shown.open.has(p.id));
+  const open = groups.filter(isOpen), done = groups.filter(p => !isOpen(p));
+  shown = { fe: ui.fe, people: groups.map(p => p.id), gifts: groups.flatMap(p => p.items.map(g => g.id)), open: new Set(open.map(p => p.id)) };
   const out = open.map(p => el('section', { class: 'sect' },
     el('div', { class: 'sect-head' }, el('h2', { textContent: p.name }), el('span', { class: 'sr-only', textContent: [p.buy ? 'koupit ' + p.buy : '', p.give ? 'předat ' + p.give : ''].filter(Boolean).join(', ') })),
     pastLine(p.id) ? el('p', { class: 'hint past-line', textContent: pastLine(p.id) }) : null,
@@ -1056,10 +1094,11 @@ function renderGifts() {
     due = el('p', { class: 'due' + (past ? ' gone' : ''), textContent: past ? 'proběhlo' : n === 0 ? 'dnes' : 'za ' + n + ' ' + dayWord(n) });
   }
   /* Úvodní věta jen tehdy, když to neříkají samy sekce pod ní */
-  const late = [toBuy ? 'koupit ' + toBuy : '', toGive ? 'předat ' + toGive : ''].filter(Boolean).join(', ');
+  const late = [toBuy ? 'koupit ' + toBuy : '', toGive ? 'předat ' + toGive : ''].filter(Boolean);
   const byPerson = new Set(list.map(g => g.personId)).size > 1;
-  const buyText = !list.length ? 'Zatím žádný dárek.' : past ? (late ? 'Po termínu zbývá: ' + late + '.' : gifts(list.length) + ', všechno předané.')
-    : toBuy ? '' : toGive ? '' : 'Hotovo, všechno je předané.';
+  if (!byPerson) shown = null;
+  const buyText = !list.length ? 'Zatím žádný dárek.' : past ? (late.length ? 'Po termínu zbývá: ' + late.join(', ') + '.' : gifts(list.length) + ', všechno předané.')
+    : late.length ? (byPerson ? late.join(' · ').replace(/^./, c => c.toUpperCase()) : '') : 'Hotovo, všechno je předané.';
   const when = e && e.date ? longDate(e.date) : '';
   const name = e ? e.name : 'Bez události', title = el('h1', { class: 'title', tabIndex: -1, textContent: name });
   title.style.setProperty('--len', Math.min(16, Math.max(6, ...name.split(/[\s-]+/).map(w => w.length))));
@@ -1070,13 +1109,13 @@ function renderGifts() {
     who ? el('p', {}, 'Jen pro osobu: ', el('b', { textContent: who.name })) : null,
     who && pastLine(who.id) ? el('p', { class: 'hint', textContent: pastLine(who.id) }) : null,
     buyText ? el('p', { class: 'lead', textContent: buyText }) : null,
-    el('div', { class: 'hero-acts' + (past ? '' : ' wide-only') }, addGiftBtn(),
+    el('div', { class: 'hero-acts' }, addGiftBtn(),
       past && e.yearly ? el('button', { type: 'button', class: 'btn', textContent: 'Posunout na rok ' + nextDate(e.date).slice(0, 4), dataset: { fk: 'roll' }, on: { click: () => rollNow(e) } }) : null,
       past ? el('button', { type: 'button', class: 'btn', textContent: 'Hotovo, smazat událost', dataset: { fk: 'finish' }, on: { click: ev => askFinish(e, ev.currentTarget.closest('.hero'), ev.currentTarget, false) } })
         : el('button', { type: 'button', class: 'btn', textContent: 'Nový nápad', title: 'Zkratka: I', dataset: { fk: 'add-idea' }, on: { click: () => openIdea(null) } })));
   const body = list.length ? (byPerson ? personSections(list) : sections(list, false, past).filter(Boolean))
     : state.ideas.length ? [el('div', { class: 'empty' }, el('button', { type: 'button', class: 'btn', textContent: 'Vybrat z nápadů (' + state.ideas.length + ')', on: { click: () => goPage('ideas') } }))] : [];
-  box.replaceChildren(el('div', { class: 'with-gifts' }, head, el('div', { class: 'gifts' }, ...body)));
+  box.replaceChildren(el('div', { class: 'with-gifts' }, head, el('div', { class: 'gifts' + (byPerson && toBuy && !past ? ' to-buy' : '') }, ...body)));
 }
 
 /* ---------- Každý rok a historie ---------- */
@@ -1215,7 +1254,7 @@ function deletePerson(p, row, btn) {
     const evIds = state.events.filter(e => e.people.includes(p.id)).map(e => e.id);
     const lockIds = state.events.filter(e => e.lock === p.id).map(e => e.id);
     const hist = historyOf(p.id);
-    undoable('Osoba ' + p.name + ' smazána' + (gone.length ? ' i s dárky (' + gone.length + ')' : ''), () => {
+    undoable('Osoba ' + p.name + ' smazána' + (gone.length || hist.length ? ' i s ' + [gone.length ? 'dárky (' + gone.length + ')' : '', hist.length ? 'historií (' + hist.length + ')' : ''].filter(Boolean).join(' a ') : ''), () => {
       state.gifts = state.gifts.filter(g => g.personId !== p.id);
       state.people = state.people.filter(x => x !== p);
       state.history = state.history.filter(h => h.personId !== p.id);
@@ -1228,20 +1267,25 @@ function deletePerson(p, row, btn) {
     }, 'pn-' + p.id);
     $('manageTitle').focus();
   };
-  const n = state.gifts.filter(g => g.personId === p.id).length;
-  if (n) confirmBox(row, 'Smazat osobu ' + p.name + ' i ' + gifts(n) + '?', null, 'Smazat', remove, () => btn.focus());
+  const n = state.gifts.filter(g => g.personId === p.id).length, old = historyOf(p.id).length;
+  const lost = [n ? gifts(n) : '', old ? plural(old, ['dřívější dárek', 'dřívější dárky', 'dřívějších dárků']) + ' z historie' : ''].filter(Boolean).join(' a ');
+  if (lost) confirmBox(row, 'Smazat osobu ' + p.name + '? Zmizí i ' + lost + '.', null, 'Smazat', remove, () => btn.focus());
   else remove();
 }
-function deleteEvent(ev) {
+function deleteEvent(ev, row, btn) {
   const moved = state.gifts.filter(g => g.eventId === ev.id);
-  undoable('Událost ' + ev.name + ' smazána' + (moved.length ? '. ' + gifts(moved.length) + ' najdeš v Bez události' : ''), () => {
-    moved.forEach(g => { g.eventId = ''; });
-    state.events = state.events.filter(x => x !== ev);
-  }, () => {
-    moved.forEach(g => { g.eventId = ev.id; });
-    state.events.push(ev);
-  }, 'en-' + ev.id);
-  $('manageTitle').focus();
+  const remove = () => {
+    undoable('Událost ' + ev.name + ' smazána' + (moved.length ? '. ' + gifts(moved.length) + ' najdeš v Bez události' : ''), () => {
+      moved.forEach(g => { g.eventId = ''; });
+      state.events = state.events.filter(x => x !== ev);
+    }, () => {
+      moved.forEach(g => { g.eventId = ev.id; });
+      state.events.push(ev);
+    }, 'en-' + ev.id);
+    $('manageTitle').focus();
+  };
+  if (moved.length) confirmBox(row, 'Smazat událost ' + ev.name + '? ' + plural(moved.length, ['dárek zůstane', 'dárky zůstanou', 'dárků zůstane']) + ' v Bez události.', null, 'Smazat', remove, () => btn.focus());
+  else remove();
 }
 /* Zamčení události, která má dárky pro jiné lidi, se potvrzuje */
 function requestLock(ev, sel, row) {
@@ -1282,7 +1326,7 @@ function renderManage() {
         ev.yearly = e.target.checked; save(); autoRoll(); later();
       } } }), 'Každý rok'),
       el('span', { class: 'count', textContent: gifts(giftsOf(ev.id).length) }),
-      roundBtn('trash', 'Smazat událost ' + ev.name, e => pastEvents().includes(ev) ? askFinish(ev, row, e.currentTarget, true) : deleteEvent(ev), 'danger', 'ex-' + ev.id));
+      roundBtn('trash', 'Smazat událost ' + ev.name, e => pastEvents().includes(ev) ? askFinish(ev, row, e.currentTarget, true) : deleteEvent(ev, row, e.currentTarget), 'danger', 'ex-' + ev.id));
     if (!phone.matches) return el('div', {}, row);
     const who = person(ev.lock);
     const d = el('details', { class: 'fold' }, el('summary', { dataset: { fk: 'ef-' + ev.id }, on: { click: () => { d.open ? openEvents.delete(ev.id) : openEvents.add(ev.id); } } },
@@ -1584,6 +1628,7 @@ function focusKey(fk) {
 }
 const pageTitle = () => (ui.page === 'ideas' ? $('ideasTitle') : ui.page === 'manage' ? $('manageTitle') : ui.page === 'data' ? $('dataTitle') : $('viewGifts').querySelector('.title'));
 function setUi(patch) {
+  shown = null;
   Object.assign(ui, patch);
   normalizeUi();
   $('q').value = ui.q;
@@ -1642,11 +1687,11 @@ function rateToStore(prev, next) {
   if (same && prev.price === next.price && prev.rateUsed != null) return prev.rateUsed;
   return state.rates[next.currency] ?? (same ? prev.rateUsed : null) ?? null;
 }
-/* Po kliknutí se pod kurzor posune další řádek, proto se rychlý druhý klik ignoruje */
-let lastMoveAt = -1000;
+/* Dvojklik nesmí přeskočit stav; mimo dělení po lidech se navíc pod kurzor posune další řádek */
+let lastMoveAt = -1000, lastMoved = '';
 function stageClick(id, status) {
-  if (performance.now() - lastMoveAt < 450) return;
-  lastMoveAt = performance.now();
+  if (performance.now() - lastMoveAt < 450 && (!shown || lastMoved === id)) return;
+  lastMoveAt = performance.now(); lastMoved = id;
   moveGift(id, status);
 }
 function moveGift(id, status) {
@@ -1654,7 +1699,7 @@ function moveGift(id, status) {
   if (!g || g.status === status) return;
   /* Fokus jde na název sousedního řádku: další Enter tak nic omylem neposune */
   const li = document.querySelector(`#viewGifts li.gift[data-id="${CSS.escape(id)}"]`);
-  const near = li && (li.nextElementSibling || li.previousElementSibling);
+  const near = !shown && li && (li.nextElementSibling || li.previousElementSibling);
   const prev = { status: g.status, currency: g.currency, price: g.price, rateUsed: g.rateUsed };
   g.status = status;
   g.rateUsed = rateToStore(prev, g);
@@ -2191,7 +2236,12 @@ $('theme').addEventListener('change', e => {
   const t = e.target.value;
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   try { if (t) localStorage.setItem(THEME_KEY, t); else localStorage.removeItem(THEME_KEY); } catch (err) { /* platí jen do obnovení */ }
+  paintBar();
 });
+/* Systémová lišta telefonu má barvu pozadí i v tmavém motivu */
+function paintBar() { document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor; }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintBar);
+paintBar();
 
 /* ---------- Záloha ---------- */
 function doExport() {
