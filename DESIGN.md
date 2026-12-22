@@ -99,13 +99,13 @@ Tmavý motiv je volitelný a odvozený přes `light-dark()`; výchozí je světl
 
 Dvě systémová písma, bez stahovaných souborů: nadpisy, název appky a číslice v kruhu a v navigaci jsou Bahnschrift (technické, užší), běžný text a ovládání Segoe UI. Mimo Windows nastupuje systémové písmo zařízení. Číslice jsou tabulkové.
 
-Čtyři velikosti textu (`--t-title`, `--t-head`, `--t-body`, `--t-small`) a jedna číslice v kruhu (`--t-num`). Žádné mezistupně.
+Čtyři velikosti textu (`--t-title`, `--t-head`, `--t-body`, `--t-small`) a jedna číslice v kruhu (`--t-num`). Žádné mezistupně. Na telefonu jsou stupně menší: 24, 17, 15 a 13 px; text v polích zůstává 16 px, jinak iPhone při psaní přiblíží stránku. Pod 13 px se nejde.
 
 **Pravidlo tučného písma.** Tučné je jen: nadpis stránky a sekce, název dárku nebo nápadu, hlavní plné tlačítko, číslo v kruhu, vybraná položka a chybová hláška. Všechno ostatní je obyčejné; význam nese barva a místo. Bez verzálek a nadtitulků.
 
 ## Layout
 
-Dva sloupce: navigace 300 px (250 px pod 1080 px) a obsah na celou zbývající šířku, na všech stránkách stejně. V navigaci je nahoře název a hledání, obojí zůstává na očích i při dlouhém seznamu událostí. Mezi bloky je velká mezera (44–48 px), uvnitř malá; navigaci dělí mezery, ne linky. Pod 760 px se navigace mění na horní pruh (název s hledáním a vodorovné události) a spodní lištu (Dárky, Nápady, Lidé, Záloha; upomínka zálohy je žlutá tečka). Vpravo dole nad lištou je kulaté tlačítko „+“ na dosah palce: u událostí přidá dárek, na stránce Nápady nápad. Dialogy se vysouvají zdola přes celou šířku a jejich tlačítka zůstávají přilepená dole; hláška je nad tlačítkem „+“. Seznam dárků je mřížka se sloupci značka, název (pod ním osoba a poznámka), cena, odkaz, akce. Název dárku má nejvýš 40rem, cena a akce stojí hned za ním, takže oko na širokém monitoru neputuje; čára řádku a podbarvení pod myší jdou přes celou šířku. Nápady mají pevné sloupce cena, Zařadit jako dárek, odkaz a koš; chybějící odkaz nebo cena nic neposune. Pod 1200 px se nápad skládá do dvou řádků, na mobilu do tří.
+Dva sloupce: navigace 300 px (250 px pod 1080 px) a obsah na celou zbývající šířku, na všech stránkách stejně. V navigaci je nahoře název a hledání, obojí zůstává na očích i při dlouhém seznamu událostí. Mezi bloky je velká mezera (44–48 px), uvnitř malá; navigaci dělí mezery, ne linky. Pod 760 px se navigace mění na horní pruh (název s hledáním a vodorovné události) a spodní lištu (Dárky, Nápady, Lidé, Záloha; upomínka zálohy je žlutá tečka). Dole uprostřed nad lištou je kulaté tlačítko „+“ na dosah palce: u událostí přidá dárek, na stránce Nápady nápad. Dialogy se vysouvají zdola přes celou šířku a jejich tlačítka zůstávají přilepená dole; hláška je nad tlačítkem „+“. Seznam dárků je mřížka se sloupci značka, název (pod ním osoba a poznámka), cena, odkaz, akce. Název dárku má nejvýš 40rem, cena a akce stojí hned za ním, takže oko na širokém monitoru neputuje; čára řádku a podbarvení pod myší jdou přes celou šířku. Nápady mají pevné sloupce cena, Zařadit jako dárek, odkaz a koš; chybějící odkaz nebo cena nic neposune. Pod 1200 px se nápad skládá do dvou řádků.
 
 ## Elevation & Depth
 
@@ -122,7 +122,7 @@ Kruh (odpočet, ikonová tlačítka), kapsle (tlačítka, hledání), mírně za
 - **Nápad z fotky:** obrysové tlačítko „Z fotky“ vedle „Nový nápad“; dialog ve dvou krocích: „Zkopírovat a otevřít claude.ai“, pak „Vložit ze schránky“ (nebo pole). Plné je vždy jen jedno tlačítko. Rozdělaný krok přežije 30 minut i obnovení stránky. Po načtení se otevře dialog nápadu předvyplněný k potvrzení.
 - **Synchronizace:** na stránce Záloha a kurzy formulář s tokenem GitHubu a heslem k šifrování a sbalený návod; po propojení tlačítko „Synchronizovat teď“, tiché „Odpojit toto zařízení“ a čas poslední synchronizace. Chyby (neplatný token, špatné heslo, offline) jsou česky pod tím.
 - **Dárky po lidech:** nahoře lidé, kterým zbývá koupit, pak ti, kterým zbývá předat; hotoví jsou sbalení v „Hotovo“. Záhlaví shrne „Zbývá koupit 2, předat 1.“
-- **Telefon:** „+“ je jediné hlavní tlačítko (plná tlačítka v záhlaví se skryjí) a při rolování dolů uhne. Pruh událostí je jen na Dárkách; prošlé s nepředanými jsou hned za nejbližší.
+- **Telefon:** „+“ je jediné hlavní tlačítko (plná tlačítka v záhlaví se skryjí) a při rolování dolů uhne. Pruh událostí je jen na Dárkách, každá událost má dva řádky (název, stav) a vybraná se do pruhu sama posune celá; za nejbližší jdou ty, kde zbývá koupit. Akce dárku stojí vedle názvu (do 360 px pod cenou) a klepnutí kamkoli jinam na visačku otevře úpravu. „Nový nápad“ v záhlaví na telefonu není. V Lidé a události je událost řádek s „Upravit“, který se rozbalí. Na šířku (výška do 480 px) je lišta v jednom řádku a spodní pruh nízký.
 - **Každý rok:** událost se zaškrtnutím „Každý rok“ se po termínu sama posune, když je vše předané; jinak má v záhlaví „Posunout na rok …“.
 - **Historie:** předané dárky z posunutých a smazaných proběhlých událostí zůstávají u osoby („Dostali dřív“ v Lidé a události, řádek „Dřív: …“ u jmen a v dialogu dárku).
 - **Prošlá událost:** kruh má inkoustový obrys, ne šedou výplň. „Zrušit předání“ je drobný tlumený odkaz.
@@ -133,7 +133,7 @@ Kruh (odpočet, ikonová tlačítka), kapsle (tlačítka, hledání), mírně za
 - **Kurzy měn:** obrysové tlačítko „Stáhnout aktuální kurzy“ a zaškrtávací pole pro automatické stažení jednou denně; pod nimi datum posledních kurzů. Ruční úprava kurzu zůstává.
 - **Zvýraznění řádku:** na širokém okně s myší se řádek pod kurzorem jemně podbarví.
 - **Proběhlá událost:** v záhlaví je vedle plné akce „Přidat dárek“ obrysové „Hotovo, smazat událost“. Smazání události je vždy stejné (i na stránce Lidé a události): smaže se s dárky, potvrzení vypíše nepředané, jde vrátit. U budoucí události je vedle „Přidat dárek“ tichý „Nový nápad“.
-- **Odpočet:** kruh 148 px (na mobilu 84 px); rumělkový do 30 dní, inkoustový u vzdálenějších, vínový, když je vše koupené, šedý po termínu.
+- **Odpočet:** kruh 148 px (na mobilu 68 px); rumělkový do 30 dní, inkoustový u vzdálenějších, vínový, když je vše koupené, šedý po termínu.
 - **Značky stavů:** šipka (K nákupu), plný kruh (Koupeno), kruh s fajfkou (Předáno); tvar se liší i bez barvy.
 - **Řádek dárku:** název je tlačítko pro úpravu, vpravo jedna textová akce dalšího stavu. Při změně se značka „otiskne“ a řádek přejede na nové místo.
 - **Dělení události:** má-li dárky pro víc lidí, je sekce za každou osobu (jméno a kolik zbývá koupit a předat), uvnitř nekoupené, koupené a předané. Pro jednoho člověka zůstávají sekce podle stavu.
