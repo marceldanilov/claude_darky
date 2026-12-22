@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dárky</title>
 <meta name="theme-color" content="#1d3fb0">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Dárky">
@@ -757,6 +758,7 @@ function writeJson(key, value) {
 function load() {
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; }
+  lastRaw = raw;
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
@@ -781,7 +783,33 @@ function load() {
   if (m && typeof m.ratesAt === 'number') meta.ratesAt = m.ratesAt;
   if (m && typeof m.ratesDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.ratesDate)) meta.ratesDate = m.ratesDate;
 }
-const save = () => { changeSeq++; storageOk = writeJson(KEY, state); if (!syncApplying) scheduleSync(); };
+/* Appka může být otevřená víckrát (karta prohlížeče a nainstalovaná appka). lastRaw je obsah úložiště,
+   který tohle okno zná; když ho jiné okno mezitím změnilo, změny se sloučí a nic se nepřepíše. */
+let lastRaw = null;
+const storedRaw = () => { try { return localStorage.getItem(KEY); } catch (e) { return lastRaw; } };
+const parseState = raw => { try { return raw ? normalize(JSON.parse(raw)) : null; } catch (e) { return null; } };
+function save() {
+  changeSeq++;
+  const raw = storedRaw(), other = raw && raw !== lastRaw ? parseState(raw) : null;
+  if (other) { state = merge3(parseState(lastRaw), state, other); dropBrokenLocks(); }
+  try {
+    const next = JSON.stringify(state);
+    localStorage.setItem(KEY, next);
+    lastRaw = next; storageOk = true;
+  } catch (e) { storageOk = false; }
+  if (!syncApplying) scheduleSync();
+}
+/* Převezme změny z jiného okna. Při otevřeném dialogu nebo psaní počká, sloučí je nejpozději save(). */
+function adoptStored() {
+  const raw = storedRaw(), at = document.activeElement;
+  if (!raw || raw === lastRaw || document.querySelector('dialog[open]')) return;
+  if (document.hasFocus() && at?.id !== 'q' && at?.matches('input:not([type="radio"]):not([type="checkbox"]), textarea')) return;
+  const next = parseState(raw);
+  if (!next) return;
+  state = next; lastRaw = raw; changeSeq++; lastUndo = null;
+  hideToast();
+  render();
+}
 
 /* ---------- Pomocníci ---------- */
 function el(tag, props = {}, ...kids) {
@@ -1373,6 +1401,7 @@ async function runSync(manual) {
   if (!sync) return null;
   if (syncBusy) { syncAgain = true; return null; }
   if (!manual && document.querySelector('dialog[open]')) { scheduleSync(); return null; }
+  adoptStored();
   syncBusy = true; syncState.busy = true; syncState.error = ''; renderSync();
   const startSeq = changeSeq;
   let err = null;
@@ -1383,6 +1412,8 @@ async function runSync(manual) {
       try { const o = await unseal(await readGist(sync.gistId)); remote = normalize(o.data); salt = o.salt; }
       catch (e) { if (e.kind !== 'missing') throw e; sync.gistId = null; }
     }
+    /* Jiné okno mezitím uložilo změny: nejdřív je převzít, jinak by vypadaly jako smazané */
+    if (storedRaw() !== lastRaw) { syncAgain = true; return null; }
     const stored = readJson(BASE_KEY);
     const base = stored && stored.gistId && stored.gistId === sync.gistId ? stored.data : null;
     const local = JSON.parse(JSON.stringify(state));
@@ -2035,7 +2066,9 @@ $('syncOff').addEventListener('click', () => {
   $('syncToken').focus();
   announce('Zařízení odpojeno. Data tady zůstávají.');
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(300); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { adoptStored(); scheduleSync(300); } });
+window.addEventListener('storage', e => { if (e.key === KEY) adoptStored(); });
+document.addEventListener('close', () => adoptStored(), true);
 window.addEventListener('online', () => scheduleSync(300));
 setInterval(() => { if (document.visibilityState === 'visible') scheduleSync(0); }, 120000);
 $('autoRates').addEventListener('change', e => {
@@ -2123,7 +2156,7 @@ function renderInstall() {
   $('appNote').textContent = standalone()
     ? 'Appka je nainstalovaná. Na Androidu ji najdeš i v nabídce Sdílet: odkaz z e-shopu tak uložíš jako nápad.'
     : installPrompt ? 'Appku si můžeš nainstalovat na plochu. Poběží bez lišty prohlížeče, i bez signálu, a na Androidu se objeví v nabídce Sdílet.'
-    : ios ? 'V Safari dej Sdílet → Přidat na plochu. Appka pak poběží bez lišty prohlížeče a i bez signálu.'
+    : ios ? 'V Safari dej Sdílet → Přidat na plochu. Data se ze Safari nepřenesou: nejdřív tady zapni synchronizaci nebo stáhni zálohu, v nainstalované appce se pak připoj stejným tokenem a heslem, nebo zálohu nahraj.'
     : 'V nabídce prohlížeče dej Nainstalovat aplikaci nebo Přidat na plochu. Appka pak poběží bez lišty prohlížeče a i bez signálu.';
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; renderInstall(); });
@@ -2135,21 +2168,80 @@ $('install').addEventListener('click', async () => {
   await p.userChoice.catch(() => null);
   renderInstall();
 });
-function takeShare() {
-  const q = new URLSearchParams(location.search);
+/* Tečka, čárka, uvozovka nebo závorka za adresou k ní nepatří; závorka s párem uvnitř adresy ano */
+function trimLink(u) {
+  for (;;) {
+    const c = u.slice(-1), open = { ')': '(', ']': '[', '}': '{' }[c];
+    if (open ? u.split(c).length <= u.split(open).length : !/[.,;:!?…'"„“”‚‘’«»<>*]/.test(c)) return u;
+    u = u.slice(0, -1);
+  }
+}
+function parseShare(q) {
   const title = (q.get('title') || '').trim(), text = (q.get('text') || '').trim();
   let link = (q.get('url') || '').trim();
-  if (!title && !text && !link) return;
-  history.replaceState(null, '', location.pathname);
+  if (!title && !text && !link) return null;
   /* Android často posílá odkaz jen v textu */
   const found = text.match(/https?:\/\/\S+/i);
-  if (!/^https?:\/\//i.test(link)) link = found ? found[0] : '';
-  const rest = text.replace(link, '').replace(/\s+/g, ' ').trim();
-  const name = (title || rest || '').slice(0, 200);
-  const note = title && rest && rest !== title ? rest.slice(0, 500) : '';
-  setUi({ page: 'ideas', q: '' });
-  openIdea(null, { text: name, link, note });
+  if (!/^https?:\/\//i.test(link)) link = found ? trimLink(found[0]) : '';
+  const rest = (link ? text.replace(link, '') : text).replace(/\(\s*\)|\[\s*\]|<\s*>|"\s*"|„\s*“/g, '')
+    .replace(/\s+/g, ' ').replace(/ ([.,;:!?])/g, '$1').replace(/^[\s.,;:!?]+$/, '').trim();
+  const full = title || rest;
+  /* Název má limit 200 znaků; co se nevejde, zůstane celé v poznámce */
+  const note = [full.length > 200 ? full : '', title && rest !== title ? rest : ''].filter(Boolean).join('\n');
+  return { text: full.slice(0, 200), link, note };
 }
+function takeShare() {
+  const shared = parseShare(new URLSearchParams(location.search));
+  if (!shared) return false;
+  history.replaceState(null, '', location.pathname);
+  setUi({ page: 'ideas', q: '' });
+  openIdea(null, shared);
+  return true;
+}
+/* Sdílení do otevřené appky stránku znovu načte. Rozepsaný formulář se odloží a po zavření sdíleného nápadu vrátí. */
+const DRAFT_KEY = 'darky-rozepsane';
+const IDEA_FIELDS = ['iText', 'iNote', 'iLink', 'iPrice', 'iCurrency'];
+let ownDraft = '';
+function readDrafts() { try { const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY)); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
+function writeDrafts(list) { try { if (list.length) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(list)); else sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* bez odložení */ } }
+const readFields = ids => Object.fromEntries(ids.map(id => [id, $(id).value]));
+const fillFields = (ids, values) => ids.forEach(id => { if (typeof values?.[id] === 'string') $(id).value = values[id]; });
+function restoreDraft() {
+  if (document.querySelector('dialog[open]')) return;
+  const list = readDrafts(), d = list.pop();
+  if (!d) return;
+  writeDrafts(list);
+  if (d.kind === 'gift') {
+    openGift(state.gifts.find(g => g.id === d.id) || null, state.ideas.find(i => i.id === d.ideaId) || null);
+    $('gPerson').readOnly = false;
+    $('gPerson').setAttribute('list', 'peopleList');
+    fillFields(FORM_FIELDS, d.values);
+    setFormStatus(d.status);
+    $('gMore').open = !!($('gLink').value || $('gNote').value);
+    updatePersonHint();
+    applyLock();
+    updateCzkPreview();
+  } else {
+    openIdea(state.ideas.some(i => i.id === d.id) ? d.id : null);
+    fillFields(IDEA_FIELDS, d.values);
+    ideaOpenedAs = '';
+  }
+  toast(d.kind === 'gift' ? 'Rozepsaný dárek je zpátky' : 'Rozepsaný nápad je zpátky');
+}
+window.addEventListener('pagehide', () => {
+  const d = $('giftDlg').open && formSnapshot() !== openedAs ? { kind: 'gift', id: editingId, ideaId: pendingIdeaId, values: readFields(FORM_FIELDS), status: formStatus() }
+    : $('ideaDlg').open && ideaSnapshot() !== ideaOpenedAs ? { kind: 'idea', id: ideaEditId, values: readFields(IDEA_FIELDS) } : null;
+  if (!d) return;
+  ownDraft = uid();
+  writeDrafts([...readDrafts(), { ...d, key: ownDraft }]);
+});
+/* Návrat tlačítkem Zpět oživí starou stránku i s jejím otevřeným formulářem */
+window.addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  if (ownDraft) { writeDrafts(readDrafts().filter(d => d.key !== ownDraft)); ownDraft = ''; }
+  adoptStored();
+});
+['giftDlg', 'ideaDlg'].forEach(id => $(id).addEventListener('close', restoreDraft));
 
 load();
 loadSync();
@@ -2157,7 +2249,7 @@ normalizeUi();
 $('q').value = ui.q;
 render();
 renderInstall();
-takeShare();
+if (!takeShare()) restoreDraft();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* bez offline režimu appka funguje dál */ });
 if (meta.autoRates && !(meta.ratesAt && Date.now() - meta.ratesAt < 864e5)) fetchRates(false);
 if (sync) runSync(false);
