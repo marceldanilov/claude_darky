@@ -821,6 +821,9 @@ function load() {
       try { localStorage.setItem(corruptKey, raw); } catch (_) { /* zálohu nejde zapsat */ }
     }
   }
+  /* Bez načtených dat neplatí ani základ synchronizace: prázdná appka by vypadala jako „všechno smazáno“
+     a smazala by data na serveru i na ostatních zařízeních. Bez základu se naopak ze serveru obnoví. */
+  if (!raw || loadFailed) { try { localStorage.removeItem('darky-sync-base'); } catch (_) { /* nic */ } }
   const m = readJson(META_KEY);
   if (m && typeof m.lastExport === 'number') meta.lastExport = m.lastExport;
   if (m && m.autoRates === true) meta.autoRates = true;
@@ -1224,9 +1227,10 @@ function rollNow(ev) {
   const gifts0 = state.gifts.slice(), hist0 = state.history.slice(), date = ev.date;
   const moved = gifts0.filter(g => g.eventId === ev.id && g.status === 'predano');
   undoable('Událost ' + ev.name + ' posunuta na ' + nextDate(date).slice(0, 4), () => roll(ev), () => {
-    ev.date = date;
+    const now = byId('events', ev.id);
+    if (now) now.date = date;
     state.history = state.history.filter(h => hist0.some(x => x.id === h.id) || !moved.some(g => g.id === h.id));
-    state.gifts.push(...moved.filter(g => !state.gifts.some(x => x.id === g.id)));
+    putBack('gifts', moved);
   }, 'ev-' + ev.id);
   pageTitle()?.focus({ preventScroll: true });
 }
@@ -1259,8 +1263,10 @@ function finishEvent(ev, onManage) {
     state.events = state.events.filter(x => x !== ev);
   }, () => {
     state.history = state.history.filter(h => known.has(h.id) || !gone.some(g => g.id === h.id));
-    state.events.push(ev);
-    state.gifts = before.filter(g => gone.includes(g) || state.gifts.includes(g)).concat(state.gifts.filter(g => !before.includes(g)));
+    putBack('events', [ev]);
+    const back = new Set(gone.map(g => g.id)), now = new Map(state.gifts.map(g => [g.id, g])), had = new Set(before.map(g => g.id));
+    /* Dárky se vrátí na původní místa */
+    state.gifts = before.map(g => now.get(g.id) || (back.has(g.id) ? g : null)).filter(Boolean).concat(state.gifts.filter(g => !had.has(g.id)));
     if (!onManage) { ui.fe = ev.id; ui.page = ''; ui.q = ''; $('q').value = ''; }
   }, onManage ? 'ex-' + ev.id : 'ev-' + ev.id);
   if (!onManage) window.scrollTo(0, 0);
@@ -1337,11 +1343,11 @@ function deletePerson(p, row, btn) {
       free.forEach(i => { delete i.personId; });
       state.events.forEach(e => { e.people = e.people.filter(id => id !== p.id); if (e.lock === p.id) e.lock = ''; });
     }, () => {
-      state.people.push(p);
-      state.gifts.push(...gone);
-      state.history.push(...hist.filter(h => !state.history.some(x => x.id === h.id)));
-      free.forEach(i => { i.personId = p.id; });
-      state.events.forEach(e => { if (evIds.includes(e.id)) e.people.push(p.id); if (lockIds.includes(e.id) && !e.lock) e.lock = p.id; });
+      putBack('people', [p]);
+      putBack('gifts', gone);
+      putBack('history', hist);
+      free.forEach(({ id }) => { const i = byId('ideas', id); if (i) i.personId = p.id; });
+      state.events.forEach(e => { if (evIds.includes(e.id) && !e.people.includes(p.id)) e.people.push(p.id); if (lockIds.includes(e.id) && !e.lock) e.lock = p.id; });
     }, 'pn-' + p.id);
     $('manageTitle').focus();
   };
@@ -1360,8 +1366,8 @@ function deleteEvent(ev, row, btn) {
       moved.forEach(g => { g.eventId = ''; });
       state.events = state.events.filter(x => x !== ev);
     }, () => {
-      moved.forEach(g => { g.eventId = ev.id; });
-      state.events.push(ev);
+      putBack('events', [ev]);
+      moved.forEach(({ id }) => { const g = byId('gifts', id); if (g) g.eventId = ev.id; });
     }, 'en-' + ev.id);
     $('manageTitle').focus();
   };
@@ -1380,7 +1386,7 @@ function requestLock(ev, sel, row) {
       const before = others.map(g => [g, g.personId]), old = ev.lock;
       undoable('Událost ' + ev.name + ' zamčena, převedeno: ' + gifts(before.length),
         () => { before.forEach(([g]) => { g.personId = who.id; }); ev.lock = who.id; },
-        () => { before.forEach(([g, pid]) => { if (person(pid)) g.personId = pid; }); ev.lock = old; });
+        () => { before.forEach(([g, pid]) => { const now = byId('gifts', g.id); if (now && person(pid)) now.personId = pid; }); const e = byId('events', ev.id); if (e) e.lock = old; });
       document.querySelector(`[data-fk="el-${ev.id}"]`)?.focus();
     }, () => { sel.value = ev.lock; sel.focus(); });
 }
@@ -1480,7 +1486,7 @@ async function fetchRates(manual) {
     meta.ratesAt = Date.now(); meta.ratesDate = data.date;
     writeJson(META_KEY, meta);
     const msg = 'Kurzy ECB z ' + shortDate(data.date) + ' stažené' + (missing.length ? '. Ručně zůstává: ' + missing.join(', ') : '');
-    if (manual) undoable(msg, apply, () => { state.rates = prevRates; prevUsed.forEach(([g, v]) => { g.rateUsed = v; }); Object.assign(meta, prevMeta); writeJson(META_KEY, meta); });
+    if (manual) undoable(msg, apply, () => { state.rates = prevRates; prevUsed.forEach(([g, v]) => { const now = byId('gifts', g.id); if (now) now.rateUsed = v; }); Object.assign(meta, prevMeta); writeJson(META_KEY, meta); });
     else { apply(); render(); }
   } catch (err) {
     if (manual) $('ratesNote').textContent = navigator.onLine === false ? 'Jsi offline. Kurzy zůstávají, jak byly; můžeš je zadat ručně.' : 'Kurzy se nepodařilo stáhnout. Zkus to později, nebo je zadej ručně.';
@@ -1608,15 +1614,17 @@ async function runSync(manual) {
       const content = await seal(merged);
       vaultId = (await api('data', server ? { id: server.id, rev: server.rev, content } : { salt: sync.salt, content })).id;
     }
-    if (changeSeq !== startSeq) syncAgain = true;
-    else {
-      if (canon(merged) !== canon(local)) {
-        syncApplying = true;
-        state = merged; save(); render();
-        syncApplying = false;
-      }
-      writeJson(BASE_KEY, { id: vaultId, data: merged });
+    /* Změny udělané během odesílání zůstanou a odejdou hned v dalším kole */
+    const changed = changeSeq !== startSeq;
+    if (changed) syncAgain = true;
+    if (canon(merged) !== canon(local)) {
+      syncApplying = true;
+      if (changed) { state = merge3(local, state, merged); dropBrokenLocks(); } else state = merged;
+      save(); render();
+      syncApplying = false;
     }
+    /* Základ je vždy to, co teď má server, jinak by se pozdější vrácení změny přepsalo zpátky */
+    writeJson(BASE_KEY, { id: vaultId, data: merged });
     syncState.at = Date.now();
     writeJson(SYNC_KEY, { ...sync, at: syncState.at });
   } catch (e) {
@@ -1854,6 +1862,9 @@ function runUndo() {
   if (!focusKey(u.focus)) pageTitle()?.focus({ preventScroll: true });
   return true;
 }
+/* Vrácení zpět hledá položky vždy podle id: synchronizace mezitím mohla objekty vyměnit */
+const byId = (list, id) => state[list].find(x => x.id === id);
+const putBack = (list, items) => state[list].push(...items.filter(x => !byId(list, x.id)));
 function dropBrokenLocks() {
   state.events.forEach(e => { if (e.lock && (!person(e.lock) || state.gifts.some(g => g.eventId === e.id && g.personId !== e.lock))) e.lock = ''; });
 }
@@ -2025,8 +2036,8 @@ $('giftForm').addEventListener('submit', e => {
     const gift = { id: uid(), ...data }, idx = state.ideas.indexOf(fromIdea);
     const where = eventById(gift.eventId)?.name || 'Bez události';
     undoable('Nápad zařazen: ' + where, () => { state.gifts.push(gift); state.ideas = state.ideas.filter(x => x !== fromIdea); }, () => {
-      state.gifts = state.gifts.filter(x => x !== gift);
-      state.ideas.splice(Math.min(idx, state.ideas.length), 0, fromIdea);
+      state.gifts = state.gifts.filter(x => x.id !== gift.id);
+      if (!byId('ideas', fromIdea.id)) state.ideas.splice(Math.min(idx, state.ideas.length), 0, fromIdea);
       if (newPerson) pruneOrphan(gift.personId);
     }, 'ic-' + fromIdea.id);
     pageTitle()?.focus({ preventScroll: true });
@@ -2052,7 +2063,7 @@ $('gDelete').addEventListener('click', () => {
   const g = state.gifts.find(x => x.id === editingId);
   $('giftDlg').close();
   if (!g) return;
-  undoable('Dárek „' + g.name + '“ smazán', () => { state.gifts = state.gifts.filter(x => x !== g); }, () => { state.gifts.push(g); }, 'g-' + g.id);
+  undoable('Dárek „' + g.name + '“ smazán', () => { state.gifts = state.gifts.filter(x => x !== g); }, () => { putBack('gifts', [g]); }, 'g-' + g.id);
   pageTitle()?.focus({ preventScroll: true });
 });
 
@@ -2118,7 +2129,7 @@ $('ideaForm').addEventListener('submit', e => {
   const at = document.activeElement;
   if (!focusKey('i-' + idea.id) && (at === document.body || $('ideaDlg').contains(at))) pageTitle()?.focus({ preventScroll: true });
   if (old) toast('Nápad uložen');
-  else toast('Nápad uložen: ' + text, { focus: 'add-idea', fn() { state.ideas = state.ideas.filter(x => x !== idea); if (newPerson) pruneOrphan(idea.personId); save(); render(); announce('Vráceno zpět'); } },
+  else toast('Nápad uložen: ' + text, { focus: 'add-idea', fn() { state.ideas = state.ideas.filter(x => x.id !== idea.id); if (newPerson) pruneOrphan(idea.personId); save(); render(); announce('Vráceno zpět'); } },
     { label: 'Zařadit', fn: () => convertIdea(idea.id) });
 });
 $('iPerson').addEventListener('input', () => updatePersonHint('', $('iPerson')));
@@ -2299,7 +2310,7 @@ function deleteIdea(id) {
   const i = state.ideas.find(x => x.id === id);
   if (!i) return;
   const idx = state.ideas.indexOf(i);
-  undoable('Nápad „' + i.text + '“ smazán', () => { state.ideas = state.ideas.filter(x => x !== i); }, () => { state.ideas.splice(Math.min(idx, state.ideas.length), 0, i); }, 'i-' + id);
+  undoable('Nápad „' + i.text + '“ smazán', () => { state.ideas = state.ideas.filter(x => x !== i); }, () => { if (!byId('ideas', id)) state.ideas.splice(Math.min(idx, state.ideas.length), 0, i); }, 'i-' + id);
   pageTitle()?.focus({ preventScroll: true });
 }
 
