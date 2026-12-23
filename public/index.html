@@ -26,6 +26,9 @@
   --rim: light-dark(#1b3690, #8ea5ea);
   --field: light-dark(#7a8ec8, #6a7fbd);
   --alarm: light-dark(#ae2318, #ffb3a7);
+  --toast: light-dark(#1b3690, #2a3f8a);
+  --on-toast: #fff;
+  --shade: rgb(9 18 52 / .55);
   --t-small: 1rem;
   --t-body: 1.1875rem;
   --t-head: 1.5625rem;
@@ -80,6 +83,10 @@ input[type="date"]:focus-within:not(:focus-visible)::-webkit-calendar-picker-ind
 .round:hover { color: var(--ink); }
 .round.danger:hover { color: var(--alarm); }
 .link { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* Klepnutí je hned vidět i bez najetí myší; vypnuté tlačítko vypadá vypnuté */
+:is(button, summary, a.btn, a.round):active:not(:disabled) { opacity: .55; }
+.btn:disabled, .round:disabled { cursor: not-allowed; color: var(--muted); opacity: .6; text-decoration: none; }
+.dlg .btn.blue:disabled { background: var(--soft); color: var(--muted); opacity: 1; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
 .field > span, .field > label { font-size: var(--t-small); color: var(--muted); }
 .hint { color: var(--muted); font-size: var(--t-small); max-width: 70ch; }
@@ -218,7 +225,7 @@ main:focus, .title:focus { outline: none; }
 
 /* Dialogy */
 dialog { width: min(34rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; background: var(--paper); color: var(--ink); border: 3px solid var(--rim); border-radius: 28px; outline: 1px solid var(--rim); outline-offset: -8px; overflow: auto; overscroll-behavior: contain; scroll-padding: 108px 0 84px; scrollbar-color: var(--field) var(--paper); }
-dialog::backdrop { background: rgb(9 18 52 / .55); }
+dialog::backdrop { background: var(--shade, rgb(9 18 52 / .55)); }
 .dlg { --dlg-t: 28px; --dlg-x: clamp(20px, 4vw, 36px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: var(--dlg-t) var(--dlg-x) 30px; }
 /* Nadpis a křížek zůstávají při posouvání nahoře; tenkou linku okraje, kterou zakryjí, kreslí znovu */
 .dlg-head { position: sticky; top: 0; z-index: 1; margin: calc(-1 * var(--dlg-t)) -4px -8px; padding: var(--dlg-t) 4px 8px; background: linear-gradient(var(--rim), var(--rim)) 0 4px / 100% 1px no-repeat var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -247,10 +254,10 @@ dialog::backdrop { background: rgb(9 18 52 / .55); }
 .dlg-foot .end { display: flex; gap: 28px; margin-left: auto; }
 
 /* Hláška */
-.toast { position: fixed; inset: auto auto 40px 50%; translate: -50% 0; margin: 0; width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding: 4px 20px; background: light-dark(#1b3690, #2a3f8a); color: #fff; border: 0; border-radius: 22px; z-index: 50; }
+.toast { position: fixed; inset: auto auto 40px 50%; translate: -50% 0; margin: 0; width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding: 4px 20px; background: var(--toast); color: var(--on-toast); border: 0; border-radius: 22px; z-index: 50; }
 .toast:not(:popover-open):not(.fallback-open) { display: none; }
 .toast span { padding: 8px 0; overflow-wrap: anywhere; }
-.toast button { min-height: 44px; padding: 6px 0; background: none; color: #fff; border: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.toast button { min-height: 44px; padding: 6px 0; background: none; color: var(--on-toast); border: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Přesun řádku a vyplnění kroužku */
 ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
