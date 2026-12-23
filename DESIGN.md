@@ -34,6 +34,11 @@ typography:
     fontFamily: "Ysabeau, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 300
+  date-day:
+    fontFamily: "Ysabeau, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "4rem"
+    fontWeight: 300
+    lineHeight: 0.95
   dialog-title:
     fontFamily: "Ysabeau, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "2rem"
@@ -113,7 +118,7 @@ Okraj talíře: silná linka 4 px, mezera 5 px, tenká 1 px, zaoblení 34 px; na
 
 - **Kroužek:** stav i tlačítko. Prázdný = koupit, plný = koupeno, s fajfkou = předáno. Klepnutí posune dárek dál, u předaného vrátí na koupeno; popis je v bublině a pro čtečku. Kresba 18 px, dotyková plocha 44 px.
 - **Řádek dárku:** kroužek, název (pod ním osoba nebo poznámka), odkaz, cena. Klepnutí na název, na telefonu kamkoli mimo kroužek a odkaz, otevře úpravu. Předaný má tlumený název; koupený také, dokud v události něco zbývá koupit.
-- **Hlavička události:** název, pod ním větším písmem „za 2 dny“ („dnes“, po termínu tlumeně „proběhlo“) a datum. U dělení po lidech ještě „Koupit 2 · předat 4“; jinde počty nesou sekce. Akce jsou i na telefonu, kde „Přidat dárek“ zastupuje lišta.
+- **Hlavička události:** jako list z kalendáře. Vlevo velký den a pod ním měsíc (rok jen u vzdáleného termínu), za svislou linkou název a „za 2 dny“ („dnes“, po termínu tlumeně „proběhlo“). „Jen …“ jen tehdy, když osobu neříká název. U dělení po lidech ještě „Koupit 2 · předat 4“; jinde počty nesou sekce. Událost bez data má jen název. Den v týdnu čte jen čtečka. Akce jsou i na telefonu, kde „Přidat dárek“ zastupuje lišta.
 - **Tlačítka:** tučný text bez rámečku; plné kobaltové je jen hlavní tlačítko v dialogu.
 - **Události v navigaci:** nejbližší první, pak ty, kde zbývá koupit. Jen název a drobně stav tam, kde je co dělat; na telefonu se vybraná do pruhu sama posune. Od devíti událostí se ukáže prvních šest a zbytek pod „Další (n)“.
 - **Dělení události:** má-li dárky pro víc lidí, je sekce za každou osobu (nejdřív komu zbývá koupit), hotoví jsou sbalení v „Hotovo“. Pořadí se určí při otevření události a při odškrtávání se nemění; jen kdo má všechno předané, přejde hned do „Hotovo“. Pro jednoho člověka jsou sekce podle stavu s počtem.
