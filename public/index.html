@@ -203,7 +203,7 @@ main:focus, .title:focus { outline: none; }
 .idea-row > .convert { grid-area: conv; justify-content: flex-end; }
 .idea-row > .round.del { grid-area: del; }
 /* Cena pod názvem a zkrácené „Zařadit“ jsou jen na telefonu */
-.idea-meta .p { display: none; }
+.idea-meta .p, .free > .sect-head { display: none; }
 .add { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; padding: 12px 0 20px; }
 .add .field { flex: 1 1 11rem; max-width: 26rem; }
 .edit-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; padding: 8px 0; }
@@ -367,7 +367,13 @@ dialog::backdrop { background: var(--shade, rgb(9 18 52 / .55)); }
   .idea-meta { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: var(--t-small); }
   .idea-meta .note { display: inline; }
   .idea-meta .p { display: inline; margin-right: 10px; color: var(--ink); }
-  #ideaList > .sect { margin-top: 24px; }
+  /* Čáry: silná mezi lidmi, tenká mezi nápady; tučné jméno, proto „Zařadit“ tučné není */
+  #ideaList > .sect { margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--ink); }
+  #ideaList .free > .sect-head { display: flex; }
+  #ideaList h2 { font-weight: 600; }
+  #ideaList .idea-row { min-height: 64px; border-bottom: 1px solid var(--field); }
+  #ideaList .idea-row:last-child { border-bottom: 0; }
+  #ideaList .convert { font-weight: 400; }
   #viewIdeas .page-head { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
   #viewIdeas .hero-acts { justify-content: flex-end; }
   #ideaList + #checkPrices { margin-top: 28px; }
@@ -1341,10 +1347,11 @@ function renderIdeas() {
   const list = [...state.ideas].sort((a, b) => b.created - a.created), free = list.filter(i => !i.personId);
   const rows = items => el('ul', { class: 'rows' }, items.map(i => ideaRow(i)));
   $('checkPrices').hidden = !list.length;
-  $('ideaList').replaceChildren(...(list.length ? [free.length ? rows(free) : null, ...peopleSorted().map(p => {
-    const own = list.filter(i => i.personId === p.id);
-    return own.length ? el('section', { class: 'sect' }, el('div', { class: 'sect-head' }, el('h2', { textContent: p.name })), rows(own)) : null;
-  })].filter(Boolean) : [el('p', { class: 'empty', textContent: 'Zatím žádné nápady.' })]));
+  const group = (name, items, cls = '') => el('section', { class: 'sect' + cls }, el('div', { class: 'sect-head' }, el('h2', { textContent: name })), rows(items));
+  const people = peopleSorted().map(p => [p.name, list.filter(i => i.personId === p.id)]).filter(([, own]) => own.length);
+  /* „Bez osoby“ má smysl jen vedle jmen, a jen na telefonu (jinde ho skryje styl) */
+  const loose = !free.length ? null : people.length ? group('Bez osoby', free, ' free') : rows(free);
+  $('ideaList').replaceChildren(...(list.length ? [loose, ...people.map(([name, own]) => group(name, own))].filter(Boolean) : [el('p', { class: 'empty', textContent: 'Zatím žádné nápady.' })]));
 }
 
 /* ---------- Lidé a události ---------- */

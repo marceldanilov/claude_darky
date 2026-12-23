@@ -122,7 +122,7 @@ Okraj talíře: silná linka 4 px, mezera 5 px, tenká 1 px, zaoblení 34 px; na
 - **Tlačítka:** tučný text bez rámečku; plné kobaltové je jen hlavní tlačítko v dialogu.
 - **Události v navigaci:** nejbližší první, pak ty, kde zbývá koupit. Jen název a drobně stav tam, kde je co dělat; na telefonu se vybraná do pruhu sama posune. Od devíti událostí se ukáže prvních šest a zbytek pod „Další (n)“.
 - **Dělení události:** má-li dárky pro víc lidí, je sekce za každou osobu (nejdřív komu zbývá koupit), hotoví jsou sbalení v „Hotovo“. Pořadí se určí při otevření události a při odškrtávání se nemění; jen kdo má všechno předané, přejde hned do „Hotovo“. Pro jednoho člověka jsou sekce podle stavu s počtem.
-- **Nápady:** nahoře nápady bez osoby, pod nimi sekce po lidech. Osoba je nepovinná a při zařazení se předvyplní do dárku. Řádek: název, cena, „Zařadit jako dárek“, odkaz, koš; pod 1200 px ve dvou řádcích. Na telefonu je nápad jeden blok: název, pod ním na jednom řádku cena a poznámka (dlouhá se zkrátí), vpravo odkaz a „Zařadit“. Koš tam není, „Smazat“ je v úpravě, která se otevře klepnutím na řádek. „Z fotky“ stojí vedle nadpisu a „Zkontrolovat ceny“ pod seznamem. Nový nápad i klávesou I.
+- **Nápady:** nahoře nápady bez osoby, pod nimi sekce po lidech. Osoba je nepovinná a při zařazení se předvyplní do dárku. Řádek: název, cena, „Zařadit jako dárek“, odkaz, koš; pod 1200 px ve dvou řádcích. Na telefonu je nápad jeden blok: název, pod ním na jednom řádku cena a poznámka (dlouhá se zkrátí), vpravo odkaz a „Zařadit“. Koš tam není, „Smazat“ je v úpravě, která se otevře klepnutím na řádek. „Z fotky“ stojí vedle nadpisu a „Zkontrolovat ceny“ pod seznamem. Lidi odděluje silná kobaltová čára (2 px) a tučné jméno, nápady mezi sebou tenká linka; nápady bez osoby tu mají nadpis „Bez osoby“ (jen vedle jmen) a „Zařadit“ tučné není. Nový nápad i klávesou I.
 - **Nápad z fotky:** dialog ve dvou krocích, plné je vždy jen jedno tlačítko. Rozdělaný krok přežije 30 minut i obnovení stránky.
 - **Zkontrolovat ceny:** stejný dialog, jen se seznamem všech nápadů. Po vložení odpovědi „Nové ceny“: zaškrtávací řádky „900 Kč → 790 Kč · obchod“, pod nimi beze změny a nenalezené. Uloží se jen vybrané a jde to vrátit.
 - **Lidé a události:** na počítači upravitelné řádky, na telefonu řádek s „Upravit“, který se rozbalí. Koš se zeptá vždy, když zmizí nebo se přesune něco dalšího (dárky, historie osoby), a vyjmenuje to.
@@ -145,6 +145,6 @@ Okraj talíře: silná linka 4 px, mezera 5 px, tenká 1 px, zaoblení 34 px; na
 
 ### Don't:
 - **Don't** přidávej druhou barvu, karty, stíny, ikony k textu ani ozdobné animace.
-- **Don't** používej tučné písmo na něco, co není výběr nebo akce.
+- **Don't** používej tučné písmo na něco, co není výběr nebo akce. Jediná výjimka: jména skupin v Nápadech na telefonu.
 - **Don't** používej kroužek k jinému účelu než ke stavu dárku.
 - **Don't** schovávej hlavní funkce do nabídky „Více“.
