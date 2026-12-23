@@ -202,6 +202,8 @@ main:focus, .title:focus { outline: none; }
 .idea-row { grid-template-columns: minmax(0, 34rem) 8rem 10rem 44px 44px; grid-template-areas: "name price conv link del"; }
 .idea-row > .convert { grid-area: conv; justify-content: flex-end; }
 .idea-row > .round.del { grid-area: del; }
+/* Cena pod názvem a zkrácené „Zařadit“ jsou jen na telefonu */
+.idea-meta .p { display: none; }
 .add { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; padding: 12px 0 20px; }
 .add .field { flex: 1 1 11rem; max-width: 26rem; }
 .edit-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; padding: 8px 0; }
@@ -353,16 +355,22 @@ dialog::backdrop { background: var(--shade, rgb(9 18 52 / .55)); }
   .row > .btn, .row > .round, .row > .act { position: relative; z-index: 1; }
   .what, .idea-row .what { padding: 4px 0; }
   /* Kresba ikony lícuje s pravým krajem obsahu */
-  .idea-row > .del, .edit-row > .round, .history .round, .rate-row > .round { margin-right: -11px; }
-  .idea-row > .del { justify-self: end; }
+  .edit-row > .round, .history .round, .rate-row > .round { margin-right: -11px; }
   .edit-row > .round { margin-left: auto; }
   .gift > .price:empty + .round { margin-right: -15px; }
   .btn:not(.blue) { text-align: left; }
-  .idea-row:has(> .price:empty) .what { grid-column: 1 / -1; }
-  .idea-row { grid-template-columns: minmax(0, 1fr) auto 44px 44px; grid-template-areas: "name price price price" "conv conv link del"; row-gap: 0; }
-  .idea-row > .price { text-align: right; }
-  .idea-row .price small { display: block; margin-left: 0; }
-  .idea-row > .convert { justify-self: start; }
+  /* Nápad je jeden blok: název, pod ním cena a poznámka, vpravo odkaz a „Zařadit“; koš je v úpravě */
+  .idea-row { grid-template-columns: minmax(0, 1fr) 44px auto; grid-template-areas: "name link conv"; column-gap: 8px; align-items: center; min-height: 56px; padding: 0; }
+  .idea-row > .price, .idea-row > .del, .convert .long { display: none; }
+  .idea-row > .what { min-width: 0; }
+  .idea-row > .convert { min-width: 60px; justify-content: flex-end; }
+  .idea-meta { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: var(--t-small); }
+  .idea-meta .note { display: inline; }
+  .idea-meta .p { display: inline; margin-right: 10px; color: var(--ink); }
+  #ideaList > .sect { margin-top: 24px; }
+  #viewIdeas .page-head { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+  #viewIdeas .hero-acts { justify-content: flex-end; }
+  #ideaList + #checkPrices { margin-top: 28px; }
   .edit-row .count { flex: 1 1 4.5rem; }
   .history ul { max-width: none; }
   #syncForm { padding-bottom: 0; }
@@ -637,7 +645,7 @@ dialog::backdrop { background: var(--shade, rgb(9 18 52 / .55)); }
       <button type="button" class="btn danger" id="iDiscardYes">Zahodit změny</button>
       <button type="button" class="btn" id="iDiscardNo">Pokračovat v úpravách</button>
     </div>
-    <div class="dlg-foot"><div class="end"><button type="button" class="btn" id="iCancelEdit">Zrušit</button><button type="submit" class="btn blue">Uložit</button></div></div>
+    <div class="dlg-foot"><button type="button" class="btn danger" id="iDelete">Smazat</button><div class="end"><button type="button" class="btn" id="iCancelEdit">Zrušit</button><button type="submit" class="btn blue">Uložit</button></div></div>
   </form>
 </dialog>
 
@@ -1311,14 +1319,20 @@ function ideaPrice(i) {
   return cell;
 }
 const ideasOf = id => state.ideas.filter(i => i.personId === id);
+/* Na telefonu se cena čte pod názvem, ne ve vlastním sloupci */
+function ideaMeta(i, sub) {
+  if (i.price == null && !sub) return null;
+  const price = i.price == null ? null : el('span', { class: 'p', textContent: [...ideaPrice(i).childNodes].map(n => n.textContent).join(' ') });
+  return el('span', { class: 'idea-meta' }, price, sub ? el('span', { class: 'note', textContent: sub }) : null);
+}
 function ideaRow(i, withPerson) {
   const url = safeUrl(i.link), sub = [withPerson && i.personId ? person(i.personId).name : '', i.note].filter(Boolean).join(' · ');
   return el('li', { class: 'row idea-row', dataset: { id: i.id } },
     el('div', { class: 'what' },
       el('button', { type: 'button', class: 'name', textContent: i.text, title: 'Upravit nápad', dataset: { fk: 'i-' + i.id }, on: { click: () => openIdea(i.id) } }),
-      sub ? el('span', { class: 'note', textContent: sub }) : null),
+      ideaMeta(i, sub)),
     ideaPrice(i),
-    el('button', { type: 'button', class: 'btn convert', textContent: 'Zařadit jako dárek', dataset: { fk: 'ic-' + i.id }, aria: { label: 'Zařadit jako dárek: ' + i.text }, on: { click: () => convertIdea(i.id) } }),
+    el('button', { type: 'button', class: 'btn convert', dataset: { fk: 'ic-' + i.id }, aria: { label: 'Zařadit jako dárek: ' + i.text }, on: { click: () => convertIdea(i.id) } }, el('span', {}, 'Zařadit', el('span', { class: 'long', textContent: ' jako dárek' }))),
     url ? el('a', { class: 'round', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Otevřít odkaz', aria: { label: 'Otevřít odkaz: ' + i.text } }, icon('link')) : null,
     roundBtn('trash', 'Smazat nápad: ' + i.text, () => deleteIdea(i.id), 'danger del', 'it-' + i.id));
 }
@@ -1425,6 +1439,10 @@ const openHistory = new Set(), openEvents = new Set();
 const phone = window.matchMedia('(max-width: 760px), (max-height: 480px) and (min-width: 561px) and (max-width: 950px)');
 const touch = window.matchMedia('(pointer: coarse)');
 phone.addEventListener('change', () => { if (ui.page === 'manage') renderManage(); });
+/* Kontrola cen je občasná: na telefonu až pod seznamem, jinak v záhlaví */
+const placeCheck = () => (phone.matches ? $('ideaList') : $('photoIdea')).after($('checkPrices'));
+phone.addEventListener('change', placeCheck);
+placeCheck();
 function renderManage() {
   const eventEditor = ev => {
     const row = el('div', { class: 'edit-row' });
@@ -2119,6 +2137,8 @@ function openIdea(id, pre) {
   $('iText').removeAttribute('aria-invalid');
   $('iLink').removeAttribute('aria-invalid');
   showIdeaDiscard(false);
+  /* Na širokém displeji má koš každý řádek, na telefonu se maže tady */
+  $('iDelete').hidden = !id || !phone.matches;
   /* Předvyplněný nápad z fotky se při zavření taky ptá, ať se nepřijde o přečtená data */
   ideaOpenedAs = pre ? '' : ideaSnapshot();
   $('ideaDlg').showModal();
@@ -2162,6 +2182,7 @@ $('ideaForm').addEventListener('submit', e => {
 });
 $('iPerson').addEventListener('input', () => updatePersonHint('', $('iPerson')));
 $('iClose').addEventListener('click', requestIdeaClose);
+$('iDelete').addEventListener('click', () => { $('ideaDlg').close(); deleteIdea(ideaEditId); });
 $('iCancelEdit').addEventListener('click', requestIdeaClose);
 $('iDiscardYes').addEventListener('click', () => $('ideaDlg').close());
 $('iDiscardNo').addEventListener('click', () => { showIdeaDiscard(false); $('iText').focus(); });
